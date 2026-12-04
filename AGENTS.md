@@ -15,7 +15,9 @@ la autenticación existentes. Usa pnpm.
 - [Renovación publicada](docs/renovacion-2026.md): historial de producción y
   decisiones; las secciones antiguas pueden estar superadas por las posteriores.
 - [Imágenes de productos](docs/product-images.md): implementación, pruebas,
-  evidencias, recursos y estado de la entrega actual.
+  evidencias y recursos de esa entrega.
+- [Rediseño como app](docs/rediseno-app-2026-12.md): PWA, avisos, arte propio,
+  validación y estado de la entrega actual.
 
 ## Seguridad y cambios
 
@@ -38,8 +40,8 @@ la autenticación existentes. Usa pnpm.
 - Prueba con Supabase local aislado y usuarios sintéticos. Conserva volúmenes y
   datos; no reutilices el stack de otro carril. La configuración histórica usa
   `christmas-planner-renovacion-4973`; una prueba nueva debe tener su propio ID.
-- `pnpm test`, `pnpm test:db`, `pnpm type-check`, `pnpm lint`, `pnpm build` y
-  `pnpm test:e2e`. La batería E2E incluye la extracción de imágenes con un producto
+- `pnpm test`, `pnpm test:db`, `pnpm type-check`, `pnpm lint`, `pnpm build`,
+  `pnpm seed:local && pnpm test:e2e` y `pnpm test:pwa:e2e` (con la build servida). La batería E2E incluye la extracción de imágenes con un producto
   real externo; requiere red. `pnpm test:product-images:e2e` ejecuta solo ese flujo.
 - Navegador siempre headless con perfil propio. Inspecciona capturas móvil y
   escritorio y registra límites de emulación, accesibilidad y rendimiento.
