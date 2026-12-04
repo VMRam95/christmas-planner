@@ -68,8 +68,26 @@ ronda de revisión en `artifacts/redesign-6111/revision-2/index.html`.
 La ronda 2 se aprobó entera el 04/12/2026 sin comentarios
 (`artifacts/redesign-6111/revision-2/veredictos-2026-12-04-r2.json`).
 
+## Publicación (04/12/2026)
+
+Autorizada por el propietario («Publicar todo ahora»). Sin sorteo real ni correos.
+
+- Supabase alojado `vxirigqzqixsihyunazf`: migraciones `christmas_planner_007_app_experience` y
+  `christmas_planner_008_secret_santa` con `apply_migration`. Comprobado: RLS activo en las cinco
+  tablas nuevas, sin permisos de `anon`/`authenticated` en tablas ni funciones, columnas
+  `seen_release` y `tour_completed_at`, bucket privado `christmas-product-previews`. Advisors:
+  solo el aviso informativo «RLS sin políticas», intencionado (acceso exclusivo del servidor).
+- Email-service: plantilla `christmas-planner/secret-santa-draw` v1, previsualizada antes de guardar
+  (`artifacts/redesign-6111/publicacion/correo-plantilla-final.html`).
+- PR #3 mergeada en `main` (`e6915df`); la PR #4 quedó marcada como mergeada al entrar sus commits.
+  Vercel desplegó en verde.
+- Producción comprobada sin sesión: manifest, service worker, iconos y arte, 401/403 de las APIs
+  nuevas, origen ajeno rechazado y acceso en móvil y escritorio sin errores ni desbordamiento
+  (`artifacts/redesign-6111/publicacion/prod-check.json` y capturas `prod-login-*.png`).
+
 ## Siguiente acción
 
-1. Para publicar hace falta autorización expresa: migraciones 007 y 008 en el proyecto alojado,
-   plantilla `christmas-planner/secret-santa-draw` en el email-service, claves VAPID de producción
-   y merge a `main` (Vercel publica al momento).
+1. Añadir en Vercel `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` y
+   redesplegar: sin ellas la app funciona, pero no ofrece avisos en el móvil.
+2. Hacer el sorteo real desde Administración (envía los correos si `EMAIL_DELIVERY_ENABLED=true`).
+3. Probar instalación y avisos en un móvil real.
