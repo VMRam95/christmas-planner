@@ -53,7 +53,11 @@ la autenticación existentes. Usa pnpm.
 ## Git y entrega
 
 - Base real: `main`; no existe `develop`. Vercel despliega automáticamente desde
-  `main`: abrir PR no autoriza merge ni publicación.
+  `main`.
+- Autonomía del propietario (04/12/2026): los agentes mergean sus PR verificadas y
+  gestionan Vercel (variables, despliegues, logs) sin pedir confirmación. CLI:
+  `~/.nvm/versions/node/v22.18.0/bin/vercel` (fuera del PATH), proyecto enlazado en el
+  checkout principal (`.vercel/`). Sin imprimir secretos.
 - Commits con identidad personal, Conventional Commits en inglés y sin atribuciones.
 - La renovación anterior se conservó sin modificar su carril original, y se
   incorporó a esta rama por orden expresa «incluye todo» del 17/11/2026.

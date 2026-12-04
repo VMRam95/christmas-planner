@@ -87,7 +87,7 @@ Autorizada por el propietario («Publicar todo ahora»). Sin sorteo real ni corr
 
 ## Siguiente acción
 
-1. Añadir en Vercel `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` y
-   redesplegar: sin ellas la app funciona, pero no ofrece avisos en el móvil.
+1. Claves VAPID añadidas en Vercel (producción) el 04/12/2026; la privada como sensible, solo en
+   Vercel. Si se regenera, los dispositivos tendrán que volver a activar los avisos.
 2. Hacer el sorteo real desde Administración (envía los correos si `EMAIL_DELIVERY_ENABLED=true`).
 3. Probar instalación y avisos en un móvil real.
