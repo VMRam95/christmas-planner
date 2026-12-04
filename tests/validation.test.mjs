@@ -5,6 +5,12 @@ test('reject empty/oversized titles, incorrect types and out-of-range priorities
   for (const title of ['', '  ', 4, 'x'.repeat(121)]) assert.ok(giftError({ title }))
   for (const priority of [0, 4, '2', null]) assert.ok(giftError({ title: 'Libro', priority }))
   assert.ok(giftError({ title: 'Libro', description: {} }))
+  // Wishes need a product link; surprise gifts and partial updates without it do not.
+  for (const url of [undefined, '', '   ']) assert.equal(giftError({ title: 'Libro', url }, false, true), 'Añade el enlace del producto.')
+  assert.equal(giftError({ title: 'Libro', url: 'https://tienda.com/libro' }, false, true), null)
+  assert.equal(giftError({ title: 'Libro' }), null)
+  assert.equal(giftError({ priority: 2 }, true, true), null)
+  assert.ok(giftError({ url: '' }, true, true))
   assert.ok(giftError({ title: 'Libro', description: 'x'.repeat(2001) }))
 })
 test('URLs reject scripts, relative URLs and embedded credentials', () => {

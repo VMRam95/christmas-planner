@@ -1,7 +1,8 @@
 export const isId = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
 export const isEmail = (value: unknown): value is string => typeof value === 'string' && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
-export function giftError(data: { title?: unknown; description?: unknown; url?: unknown; priority?: unknown }, partial = false): string | null {
+export function giftError(data: { title?: unknown; description?: unknown; url?: unknown; priority?: unknown }, partial = false, requireUrl = false): string | null {
   if ((!partial || data.title !== undefined) && (typeof data.title !== 'string' || !data.title.trim() || data.title.trim().length > 120)) return 'El título debe tener entre 1 y 120 caracteres.'
+  if (requireUrl && (!partial || data.url !== undefined) && (typeof data.url !== 'string' || !data.url.trim())) return 'Añade el enlace del producto.'
   if (data.description != null && (typeof data.description !== 'string' || data.description.length > 2000)) return 'La descripción admite hasta 2.000 caracteres.'
   if (data.url != null && data.url !== '') {
     if (typeof data.url !== 'string' || data.url.length > 2048) return 'El enlace no es válido.'

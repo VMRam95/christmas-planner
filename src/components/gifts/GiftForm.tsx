@@ -38,7 +38,7 @@ export function GiftForm({ initialData, mode = 'wish', recipients, onSubmit, onC
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    const validationError = giftError({ title, description, url, priority })
+    const validationError = giftError({ title, description, url, priority }, false, mode === 'wish')
     if (validationError) { setError(validationError); return }
     if (!title.trim()) { setError('El título es requerido'); return }
     if (recipients && !recipientId) { setError('Debes seleccionar un destinatario'); return }
@@ -56,8 +56,9 @@ export function GiftForm({ initialData, mode = 'wish', recipients, onSubmit, onC
     }
   }
 
+  // noValidate: our Spanish messages replace the browser bubbles, whose language depends on the browser.
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {error && <p role="alert" className="form-alert">{error}</p>}
       {recipients && (
         <div>
@@ -82,13 +83,14 @@ export function GiftForm({ initialData, mode = 'wish', recipients, onSubmit, onC
         <textarea id={ids + 'd'} className="field" placeholder="Añade detalles: talla, color, marca, modelo…" maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} rows={3} disabled={isLoading} />
       </div>
       <Input
-        label="Enlace (opcional)"
+        label={mode === 'wish' ? 'Enlace del producto' : 'Enlace (opcional)'}
         type="url"
         inputMode="url"
         placeholder="https://tienda.com/producto"
         maxLength={2048}
         value={url}
         onChange={(e) => setUrl(e.target.value)}
+        required={mode === 'wish'}
         disabled={isLoading}
       />
       {mode === 'wish' && (

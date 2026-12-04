@@ -33,6 +33,7 @@ test('verified auth, family access and API boundaries', async ({ playwright }) =
   expect((await request.put('/api/profile', { data: { name: 'Alicia' } })).status()).toBe(200)
   expect((await request.put('/api/settings', { data: { email_notifications_enabled: 'true' } })).status()).toBe(400)
   expect((await request.post('/api/wishes', { data: { title: 'Libro', url: 'javascript:alert(1)' } })).status()).toBe(400)
+  expect((await request.post('/api/wishes', { data: { title: 'Libro sin enlace', priority: 2 } })).status()).toBe(400)
   expect((await request.post('/api/wishes', { data: { title: {}, priority: 8 } })).status()).toBe(400)
   expect((await request.post('/api/wishes', { data: '{malformed', headers: { 'Content-Type': 'application/json' } })).status()).toBe(400)
   expect((await request.post('/api/wishes', { data: { title: 'Libro' }, headers: { Origin: 'https://evil.example' } })).status()).toBe(403)
@@ -40,7 +41,7 @@ test('verified auth, family access and API boundaries', async ({ playwright }) =
   expect((await request.post('/api/auth/google')).status()).toBe(404)
   expect((await request.get('/api/notifications?limit=-5')).status()).toBe(400)
   expect((await request.put('/api/notifications', { data: { notification_ids: ['bad'] } })).status()).toBe(400)
-  const created = await request.post('/api/wishes', { data: { title: 'Prueba de privacidad', priority: 3 } })
+  const created = await request.post('/api/wishes', { data: { title: 'Prueba de privacidad', url: 'https://example.com/privacidad', priority: 3 } })
   expect(created.status()).toBe(200)
   const wish = (await created.json()).data
   // A fresh authenticated session must resolve the same legacy family profile and its data.
@@ -96,7 +97,7 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 1000 }, { name: 
     await page.screenshot({ path: 'artifacts/renovacion/familia-' + viewport.name + '.png', fullPage: true })
     await page.goto('/my-wishes')
     await expect(page.getByRole('heading', { name: 'Mi carta', exact: true })).toBeVisible()
-    await expect(page.getByText('Cargando tus deseos...')).not.toBeVisible()
+    await expect(page.getByText('Cargando tu carta…')).not.toBeVisible()
     await page.screenshot({ path: 'artifacts/renovacion/carta-' + viewport.name + '.png', fullPage: true })
     await page.goto('/settings')
     await expect(page.getByRole('heading', { name: 'Tu cuenta, a tu manera.' })).toBeVisible()
@@ -149,6 +150,9 @@ test('wish form persists through errors, edits/deletes and modal keyboard focus'
   const title = page.getByLabel('¿Qué te gustaría recibir?')
   await title.fill('Prueba de formulario')
   await page.getByLabel('Descripción (opcional)').fill('Estos detalles deben conservarse')
+  await page.getByRole('button', { name: 'Añadir a mi carta' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Añade el enlace del producto.' })).toBeVisible()
+  await page.getByLabel('Enlace del producto').fill('https://example.com/formulario')
   await page.route('**/api/wishes', async route => {
     if (route.request().method() === 'POST') await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, error: 'Fallo simulado al guardar' }) })
     else await route.continue()
@@ -216,7 +220,7 @@ test('notification errors remain unread and can retry; administration is respons
   for (const viewport of [{ name: 'desktop', width: 1440, height: 1000 }, { name: 'mobile', width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await page.goto('/admin')
-    await expect(page.getByRole('heading', { name: /Miembros de Familia/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^Miembros/ })).toBeVisible()
     await expect(page.getByText('Cargando miembros...')).not.toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page.screenshot({ path: 'artifacts/renovacion/admin-' + viewport.name + '.png', fullPage: true })
@@ -418,7 +422,7 @@ test('push registration, partial settings and unread notifications keep their AP
     expect(saved.tour_completed_at).toBeTruthy()
     expect(saved.email_notifications_enabled).toBe(before.email_notifications_enabled)
 
-    const wish = (await (await alice.post('/api/wishes', { data: { title: 'Aviso para probar no leídos', priority: 1 } })).json()).data
+    const wish = (await (await alice.post('/api/wishes', { data: { title: 'Aviso para probar no leídos', url: 'https://example.com/aviso', priority: 1 } })).json()).data
     try {
       const list = (await (await bruno.get('/api/notifications?limit=20')).json()).data
       const notice = list.notifications.find((n: { message: string }) => n.message === 'Aviso para probar no leídos')
