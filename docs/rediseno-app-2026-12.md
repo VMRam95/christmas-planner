@@ -44,9 +44,30 @@ Las evidencias locales están en `artifacts/redesign-6111/`:
 - La suscripción push real no existe en Chromium headless. Se probó la recepción y el enlace con CDP y el mensaje de error del interruptor; falta probar en un móvil.
 - La instalación en iOS y Android está pendiente de un dispositivo real.
 
+## Revisión del propietario (04/12/2026)
+
+Veredictos en `artifacts/redesign-6111/revision/veredictos-2026-12-04.json`: todo aprobado salvo el
+correo del amigo invisible. Aplicado en esta rama:
+
+- Se integró `feat/secret-santa` (PR #4) con merge y se adaptó al rediseño: pestaña Amigo,
+  tarjeta en el inicio, paso en la visita guiada, tutorial y novedades.
+- Correo del sorteo (`supabase/templates/secret-santa.html`): icono nuevo y novedades de la app,
+  sin el nombre del destinatario.
+- Mi carta: tarjeta con spinner y texto por acción (`src/components/ui/busy.tsx`), como la app
+  Publicaciones, y spinner propio en cada foto de producto.
+- Deseos: título y enlace obligatorios en el formulario y en la API (`giftError(..., requireUrl)`),
+  también al editar. Los regalos sorpresa mantienen el enlace opcional.
+- Administración, Acceso, Recuperar acceso y Elegir contraseña más compactos; alta de miembros en
+  una ventana.
+
+Validación sobre la versión final: unitarias 21/21, base de datos 5/5, E2E 18/18 (`next dev`),
+imágenes 5/5, PWA 3/3 (build de producción), tipos, lint y build. Registros en
+`artifacts/redesign-6111/logs-v2/`, capturas en `artifacts/redesign-6111/despues-v2/` y segunda
+ronda de revisión en `artifacts/redesign-6111/revision-2/index.html`.
+
 ## Siguiente acción
 
-1. El propietario revisa `artifacts/redesign-6111/revision/index.html` y exporta el JSON.
-2. Se aplican sus comentarios en esta rama y se abre o actualiza la PR contra `main`.
-3. Para publicar hace falta autorización expresa: migración 007 en el proyecto alojado, claves VAPID de producción y merge.
-4. Fase 2, en una tarea aparte: sorteo del amigo invisible en la app. Faltan decisiones del propietario sobre participantes, exclusiones, presupuesto y fecha.
+1. El propietario revisa la ronda 2 y exporta `revision-christmas-planner-6111-r2.json`.
+2. Para publicar hace falta autorización expresa: migraciones 007 y 008 en el proyecto alojado,
+   plantilla `christmas-planner/secret-santa-draw` en el email-service, claves VAPID de producción
+   y merge a `main` (Vercel publica al momento).
