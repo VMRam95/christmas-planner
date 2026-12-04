@@ -78,6 +78,7 @@ export async function POST(request: NextRequest) {
       .upload(fileName, buffer, {
         contentType: file.type,
         upsert: false,
+        cacheControl: '31536000', // Unique file names: the browser can keep each photo.
       })
 
     if (uploadError) {

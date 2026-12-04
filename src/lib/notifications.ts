@@ -1,41 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server'
+import { sendPush } from '@/lib/push'
 
 import type { User, Wish } from '@/types'
-
-type CreateNotificationParams = {
-  user_id: string
-  type: string
-  title: string
-  message: string
-  link?: string
-}
-
-/**
- * Create a notification for a single user
- */
-export async function createNotification(params: CreateNotificationParams): Promise<boolean> {
-  try {
-    const supabase = createServerClient()
-
-    const { error } = await supabase.from('notifications').insert({
-      user_id: params.user_id,
-      type: params.type,
-      title: params.title,
-      message: params.message,
-      link: params.link || null,
-    })
-
-    if (error) {
-      console.error('Error creating notification:', error)
-      return false
-    }
-
-    return true
-  } catch (error) {
-    console.error('Error in createNotification:', error)
-    return false
-  }
-}
 
 /**
  * Create notifications for multiple users when a new wish is added
@@ -84,6 +50,7 @@ export async function createNewWishNotifications(
       result.errors = notifications.length
     } else {
       result.created = notifications.length
+      await sendPush(users.map((user) => user.id), { title: notifications[0].title, body: wish.title, link: notifications[0].link, tag: 'wish-' + wish.id })
     }
 
     return result

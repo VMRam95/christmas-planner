@@ -1,13 +1,11 @@
 'use client'
 
+import { useEffect, type ReactNode } from 'react'
 import { AuthProvider } from '@/hooks/useAuth'
 import { ToastProvider } from '@/components/ui/toast'
-import type { ReactNode } from 'react'
+import { registerServiceWorker } from '@/lib/pwa'
 
-interface ProvidersProps {
-  children: ReactNode
-}
-
-export function Providers({ children }: ProvidersProps) {
+export function Providers({ children }: { children: ReactNode }) {
+  useEffect(registerServiceWorker, [])
   return <ToastProvider><AuthProvider>{children}</AuthProvider></ToastProvider>
 }

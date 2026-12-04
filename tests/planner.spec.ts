@@ -1,9 +1,20 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
+import { RELEASE } from '../src/lib/release'
 const password = 'Local-test-password-2026!'
 const login = async (request: APIRequestContext, email = 'alice@example.test') => {
   const r = await request.post('/api/auth', { data: { email, password } }); expect(r.status()).toBe(200)
+  // The release notes open by themselves on a member's first visit; the flows below start after that.
+  expect((await request.put('/api/settings', { data: { seen_release: RELEASE.id } })).status()).toBe(200)
   return (await r.json()).data.user
 }
+
+// UI logins below must not depend on test order: the seeded members have already seen this release.
+test.beforeAll(async ({ playwright }) => {
+  for (const email of ['alice@example.test', 'bruno@example.test', 'clara@example.test', 'victor.95.manuel@gmail.com']) {
+    const request = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:9000' })
+    await login(request, email); await request.dispose()
+  }
+})
 
 test('verified auth, family access and API boundaries', async ({ playwright }) => {
   const request = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:9000' })
@@ -22,6 +33,7 @@ test('verified auth, family access and API boundaries', async ({ playwright }) =
   expect((await request.put('/api/profile', { data: { name: 'Alicia' } })).status()).toBe(200)
   expect((await request.put('/api/settings', { data: { email_notifications_enabled: 'true' } })).status()).toBe(400)
   expect((await request.post('/api/wishes', { data: { title: 'Libro', url: 'javascript:alert(1)' } })).status()).toBe(400)
+  expect((await request.post('/api/wishes', { data: { title: 'Libro sin enlace', priority: 2 } })).status()).toBe(400)
   expect((await request.post('/api/wishes', { data: { title: {}, priority: 8 } })).status()).toBe(400)
   expect((await request.post('/api/wishes', { data: '{malformed', headers: { 'Content-Type': 'application/json' } })).status()).toBe(400)
   expect((await request.post('/api/wishes', { data: { title: 'Libro' }, headers: { Origin: 'https://evil.example' } })).status()).toBe(403)
@@ -29,7 +41,7 @@ test('verified auth, family access and API boundaries', async ({ playwright }) =
   expect((await request.post('/api/auth/google')).status()).toBe(404)
   expect((await request.get('/api/notifications?limit=-5')).status()).toBe(400)
   expect((await request.put('/api/notifications', { data: { notification_ids: ['bad'] } })).status()).toBe(400)
-  const created = await request.post('/api/wishes', { data: { title: 'Prueba de privacidad', priority: 3 } })
+  const created = await request.post('/api/wishes', { data: { title: 'Prueba de privacidad', url: 'https://example.com/privacidad', priority: 3 } })
   expect(created.status()).toBe(200)
   const wish = (await created.json()).data
   // A fresh authenticated session must resolve the same legacy family profile and its data.
@@ -84,8 +96,8 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 1000 }, { name: 
     await expect(page.getByText('Bruno', { exact: true })).toBeVisible()
     await page.screenshot({ path: 'artifacts/renovacion/familia-' + viewport.name + '.png', fullPage: true })
     await page.goto('/my-wishes')
-    await expect(page.getByRole('heading', { name: /Mi Carta/ })).toBeVisible()
-    await expect(page.getByText('Cargando tus deseos...')).not.toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Mi carta', exact: true })).toBeVisible()
+    await expect(page.getByText('Cargando tu carta…')).not.toBeVisible()
     await page.screenshot({ path: 'artifacts/renovacion/carta-' + viewport.name + '.png', fullPage: true })
     await page.goto('/settings')
     await expect(page.getByRole('heading', { name: 'Tu cuenta, a tu manera.' })).toBeVisible()
@@ -116,13 +128,14 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 1000 }, { name: 
     await page.screenshot({ path: 'artifacts/renovacion/cuenta-' + viewport.name + '.png', fullPage: true })
     await page.goto('/help')
     await expect(page.getByRole('heading', { name: 'Todo listo para tu Navidad.' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Salir', exact: true })).toBeVisible()
+    // Desktop keeps Salir in the header; on phones it lives at the end of Mi cuenta.
+    await expect(page.getByRole('button', { name: 'Salir', exact: true })).toHaveCount(viewport.name === 'mobile' ? 0 : 1)
     await page.screenshot({ path: 'artifacts/renovacion/manual-' + viewport.name + '.png', fullPage: true })
     for (const route of ['/dashboard', '/my-wishes', '/settings', '/help']) {
       await page.goto(route); await expect(page.locator('main')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     }
-    if (viewport.name === 'mobile') await expect(page.getByRole('navigation', { name: 'Navegación móvil' })).toBeVisible()
+    if (viewport.name === 'mobile') { await expect(page.getByRole('navigation', { name: 'Navegación móvil' })).toBeVisible(); await page.goto('/settings') }
     await page.getByRole('button', { name: 'Salir', exact: true }).click()
     await expect(page).toHaveURL(/\/$/)
   })
@@ -132,9 +145,14 @@ test('wish form persists through errors, edits/deletes and modal keyboard focus'
   await login(page.request)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/my-wishes')
+  await page.getByRole('button', { name: 'Añadir deseo' }).click()
+  await expect(page.getByRole('dialog', { name: 'Nuevo deseo' })).toBeVisible()
   const title = page.getByLabel('¿Qué te gustaría recibir?')
   await title.fill('Prueba de formulario')
   await page.getByLabel('Descripción (opcional)').fill('Estos detalles deben conservarse')
+  await page.getByRole('button', { name: 'Añadir a mi carta' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Añade el enlace del producto.' })).toBeVisible()
+  await page.getByLabel('Enlace del producto').fill('https://example.com/formulario')
   await page.route('**/api/wishes', async route => {
     if (route.request().method() === 'POST') await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, error: 'Fallo simulado al guardar' }) })
     else await route.continue()
@@ -144,6 +162,7 @@ test('wish form persists through errors, edits/deletes and modal keyboard focus'
   await expect(title).toHaveValue('Prueba de formulario')
   await page.unroute('**/api/wishes')
   await page.getByRole('button', { name: 'Añadir a mi carta' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Editar Prueba de formulario' })).toBeVisible()
   await page.getByRole('button', { name: 'Editar Prueba de formulario' }).click()
   await title.fill('Prueba editada')
@@ -170,6 +189,10 @@ test('profile image upload and password change persist in the real local stack',
   await expect(page.getByText('Foto de perfil actualizada', { exact: true })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('button', { name: 'Cambiar foto' })).toBeVisible()
+  // The photo replaces the initial in the header on every screen.
+  await page.goto('/dashboard')
+  await expect(page.getByRole('link', { name: /^Mi cuenta, / }).locator('img')).toHaveAttribute('src', /christmas-avatars/)
+  await page.goto('/settings')
   await page.getByRole('button', { name: 'Eliminar', exact: true }).click()
   await expect(page.getByText('Foto de perfil eliminada', { exact: true })).toBeVisible()
   await page.getByLabel('Contraseña actual', { exact: true }).fill(password)
@@ -197,7 +220,7 @@ test('notification errors remain unread and can retry; administration is respons
   for (const viewport of [{ name: 'desktop', width: 1440, height: 1000 }, { name: 'mobile', width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await page.goto('/admin')
-    await expect(page.getByRole('heading', { name: /Miembros de Familia/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^Miembros/ })).toBeVisible()
     await expect(page.getByText('Cargando miembros...')).not.toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page.screenshot({ path: 'artifacts/renovacion/admin-' + viewport.name + '.png', fullPage: true })
@@ -279,18 +302,19 @@ test('family page reservations and transient save state work on mobile', async (
   const bruno = members.find((m: { name: string }) => m.name === 'Bruno')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/family/' + bruno.id)
-  await expect(page.getByText('Jersey de lana', { exact: true })).toBeVisible()
+  const jersey = page.locator('article').filter({ has: page.getByText('Jersey de lana', { exact: true }) })
+  await expect(jersey).toBeVisible()
   const reserved = page.waitForResponse(r => r.url().endsWith('/api/assignments') && r.request().method() === 'POST')
-  await page.getByRole('button', { name: 'Me lo pido' }).click()
+  await jersey.getByRole('button', { name: 'Me lo pido' }).click()
   expect((await reserved).status()).toBe(200)
-  await expect(page.getByRole('button', { name: 'Quitar', exact: true })).toBeVisible()
+  await expect(jersey.getByRole('button', { name: 'Quitar', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.screenshot({ path: 'artifacts/renovacion/carta-familiar-mobile.png', fullPage: true })
-  await page.getByRole('button', { name: 'Quitar', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Me lo pido' })).toBeVisible()
+  await jersey.getByRole('button', { name: 'Quitar', exact: true }).click()
+  await expect(jersey.getByRole('button', { name: 'Me lo pido' })).toBeVisible()
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Tu cuenta, a tu manera.' })).toBeVisible()
-  await page.getByRole('checkbox', { name: 'Notificaciones por email' }).uncheck()
+  await page.getByRole('switch', { name: 'Notificaciones por email' }).uncheck()
   let release: () => void = () => {}
   const pending = new Promise<void>(resolve => { release = resolve })
   await page.route('**/api/settings', async route => { if (route.request().method() === 'PUT') await pending; await route.continue() })
@@ -302,7 +326,7 @@ test('family page reservations and transient save state work on mobile', async (
   } finally { release() }
   await expect(page.getByText('Preferencias guardadas correctamente', { exact: true })).toBeVisible()
   await page.unroute('**/api/settings')
-  await page.getByRole('checkbox', { name: 'Notificaciones por email' }).check()
+  await page.getByRole('switch', { name: 'Notificaciones por email' }).check()
   await page.getByRole('button', { name: 'Guardar cambios', exact: true }).click()
   await expect(page.getByText('Tienes cambios sin guardar')).not.toBeVisible()
 })
@@ -313,7 +337,10 @@ test('small phones and tablet navigation fit every main screen', async ({ page }
     await page.setViewportSize({ width, height: 900 })
     for (const route of ['/dashboard', '/my-wishes', '/settings', '/help', '/admin']) {
       await page.goto(route)
-      await expect(page.getByRole('button', { name: 'Salir', exact: true })).toBeVisible()
+      // Below 1024 px the tab bar replaces the header links and Salir lives in Mi cuenta.
+      if (width >= 1024) await expect(page.getByRole('button', { name: 'Salir', exact: true })).toBeVisible()
+      else await expect(page.getByRole('navigation', { name: 'Navegación móvil' })).toBeVisible()
+      if (width < 1024 && route === '/settings') await expect(page.getByRole('button', { name: 'Salir', exact: true })).toBeVisible()
       await expect(page.locator('main')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route + ' at width ' + width).toBe(true)
     }
@@ -358,4 +385,99 @@ test('first password access verifies email and preserves the legacy profile and 
   await page.goto(link)
   await expect(page).toHaveURL(/forgot-password/)
   await owner.dispose()
+})
+
+test('push registration, partial settings and unread notifications keep their API boundaries', async ({ playwright }) => {
+  const alice = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:9000' })
+  const bruno = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:9000' })
+  const anonymous = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:9000' })
+  await login(alice); await login(bruno, 'bruno@example.test')
+  const endpoint = 'https://push.example.test/e2e-' + Date.now()
+  const subscription = { endpoint, keys: { p256dh: 'B' + 'A'.repeat(86), auth: 'q1w2e3r4t5y6u7i8o9p0Aa' } }
+  try {
+    expect((await anonymous.get('/api/push')).status()).toBe(401)
+    expect((await anonymous.post('/api/push', { data: subscription })).status()).toBe(401)
+    const info = (await (await alice.get('/api/push')).json()).data
+    expect(info).toMatchObject({ available: true, subscribed: false })
+    expect(info.public_key).toMatch(/^[A-Za-z0-9_-]{80,}$/)
+    for (const bad of [{ ...subscription, endpoint: 'http://push.example.test/x' }, { endpoint }, { ...subscription, keys: { ...subscription.keys, auth: 'no válida' } }])
+      expect((await alice.post('/api/push', { data: bad })).status()).toBe(400)
+    expect((await alice.post('/api/push', { data: subscription, headers: { Origin: 'https://evil.example' } })).status()).toBe(403)
+    expect((await alice.post('/api/push', { data: subscription })).status()).toBe(200)
+    const subscribed = async (ctx: APIRequestContext) => (await (await ctx.get('/api/push?endpoint=' + encodeURIComponent(endpoint))).json()).data.subscribed
+    expect(await subscribed(alice)).toBe(true)
+    // Another member sees nothing of it and cannot remove it.
+    expect(await subscribed(bruno)).toBe(false)
+    expect((await bruno.delete('/api/push', { data: { endpoint } })).status()).toBe(200)
+    expect(await subscribed(alice)).toBe(true)
+    expect((await alice.delete('/api/push', { data: {} })).status()).toBe(400)
+    expect((await alice.delete('/api/push', { data: { endpoint } })).status()).toBe(200)
+    expect(await subscribed(alice)).toBe(false)
+
+    for (const body of [{}, { seen_release: 'no válido!' }, { seen_release: 'x'.repeat(41) }, { tour_completed: false }, { email_notifications_enabled: 'sí' }])
+      expect((await alice.put('/api/settings', { data: body })).status()).toBe(400)
+    const before = (await (await alice.get('/api/settings')).json()).data
+    const saved = (await (await alice.put('/api/settings', { data: { tour_completed: true, seen_release: RELEASE.id } })).json()).data
+    expect(saved.seen_release).toBe(RELEASE.id)
+    expect(saved.tour_completed_at).toBeTruthy()
+    expect(saved.email_notifications_enabled).toBe(before.email_notifications_enabled)
+
+    const wish = (await (await alice.post('/api/wishes', { data: { title: 'Aviso para probar no leídos', url: 'https://example.com/aviso', priority: 1 } })).json()).data
+    try {
+      const list = (await (await bruno.get('/api/notifications?limit=20')).json()).data
+      const notice = list.notifications.find((n: { message: string }) => n.message === 'Aviso para probar no leídos')
+      expect(notice).toBeTruthy()
+      expect((await bruno.put('/api/notifications', { data: { notification_ids: [notice.id] } })).status()).toBe(200)
+      const read = (await (await bruno.get('/api/notifications?limit=20')).json()).data
+      expect(read.notifications.find((n: { id: string }) => n.id === notice.id).read_at).toBeTruthy()
+      expect((await bruno.put('/api/notifications', { data: { notification_ids: [notice.id], unread: true } })).status()).toBe(200)
+      const unread = (await (await bruno.get('/api/notifications?limit=20')).json()).data
+      expect(unread.notifications.find((n: { id: string }) => n.id === notice.id).read_at).toBeNull()
+      expect(unread.unread_count).toBe(read.unread_count + 1)
+      // A member cannot change someone else's notifications.
+      expect((await alice.put('/api/notifications', { data: { notification_ids: [notice.id] } })).status()).toBe(200)
+      expect((await (await bruno.get('/api/notifications?limit=20')).json()).data.notifications.find((n: { id: string }) => n.id === notice.id).read_at).toBeNull()
+      await bruno.put('/api/notifications', { data: { mark_all: true } })
+    } finally { await alice.delete('/api/wishes?id=' + wish.id) }
+  } finally {
+    await alice.delete('/api/push', { data: { endpoint } })
+    await alice.dispose(); await bruno.dispose(); await anonymous.dispose()
+  }
+})
+
+test('release notes open once, lead into the guided tour and remember it', async ({ page }) => {
+  await login(page.request, 'clara@example.test')
+  await page.request.put('/api/settings', { data: { seen_release: 'version-previa' } })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/dashboard')
+  const news = page.getByRole('dialog', { name: 'Novedades' })
+  await expect(news).toBeVisible()
+  await expect(news.getByText(RELEASE.title)).toBeVisible()
+  await page.screenshot({ path: 'artifacts/redesign-6111/e2e/novedades-mobile.png' })
+  await news.getByRole('button', { name: /visita/i }).click()
+  await expect(news).toHaveCount(0)
+  const tour = page.getByRole('dialog').filter({ hasText: 'Paso 1 de' })
+  await expect(tour).toBeVisible()
+  await expect(tour.getByRole('heading', { name: 'Tu familia' })).toBeVisible()
+  await page.screenshot({ path: 'artifacts/redesign-6111/e2e/visita-paso-1-mobile.png' })
+  const steps = Number((await tour.getByText(/Paso 1 de \d/).textContent())!.match(/de (\d+)/)![1])
+  expect(steps).toBeGreaterThanOrEqual(4)
+  for (let i = 1; i < steps; i++) await page.getByRole('button', { name: 'Siguiente' }).click()
+  await expect(page.getByText(`Paso ${steps} de ${steps}`)).toBeVisible()
+  await page.getByRole('button', { name: 'Terminar' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect.poll(async () => (await (await page.request.get('/api/settings')).json()).data.seen_release).toBe(RELEASE.id)
+  expect((await (await page.request.get('/api/settings')).json()).data.tour_completed_at).toBeTruthy()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /¡Hola, Clara/ })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // From Ayuda the notes and the tour can be reopened at any time.
+  await page.goto('/help#novedades')
+  await page.getByRole('button', { name: 'Ver novedades' }).click()
+  await expect(page.getByRole('dialog', { name: 'Novedades' })).toBeVisible()
+  await page.getByRole('button', { name: 'Entendido' }).click()
+  await page.getByRole('button', { name: 'Hacer la visita guiada' }).click()
+  await expect(page.getByText(/Paso 1 de/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })

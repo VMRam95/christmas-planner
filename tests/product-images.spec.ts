@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
+import { RELEASE } from '../src/lib/release'
 
 // Run against the isolated local family seeded by scripts/seed-local.mjs.
 const product = process.env.PRODUCT_IMAGE_TEST_URL || 'https://es.creative.com/p/speakers/creative-pebble-pro'
@@ -10,10 +11,12 @@ test.use({ hasTouch: true })
 async function login(page: Page, email = 'alice@example.test'): Promise<void> {
   const response = await page.request.post('/api/auth', { data: { email, password } })
   expect(response.status()).toBe(200)
+  // The release notes open by themselves on a member's first visit; these flows start after that.
+  expect((await page.request.put('/api/settings', { data: { seen_release: RELEASE.id } })).status()).toBe(200)
 }
 
 async function wishCard(page: Page, name: string) {
-  return page.getByRole('heading', { name, exact: true }).locator('..').locator('..').locator('..').locator('..')
+  return page.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
 }
 
 test('image endpoint requires login and rejects private destinations', async ({ request }) => {
@@ -95,13 +98,13 @@ test('existing wishes, CRUD, real product images, family cards and responsive la
     await card.getByRole('button', { name: 'Editar ' + title }).click()
     const input = page.getByLabel('¿Qué te gustaría recibir?')
     await expect(input).toHaveValue(title)
-    await page.getByLabel('Enlace (opcional)').fill('https://example.com/')
+    await page.getByLabel('Enlace del producto').fill('https://example.com/')
     await page.getByRole('button', { name: 'Guardar cambios' }).click()
     card = await wishCard(page, title)
     await card.scrollIntoViewIfNeeded()
     await expect(card.getByRole('img', { name: 'Sin imagen del producto' })).toBeVisible({ timeout: 20000 })
     await card.getByRole('button', { name: 'Editar ' + title }).click()
-    await page.getByLabel('Enlace (opcional)').fill(product)
+    await page.getByLabel('Enlace del producto').fill(product)
     await page.getByRole('button', { name: 'Guardar cambios' }).click()
     await expect.poll(() => page.getByRole('img', { name: title, exact: true }).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
     await page.reload()
@@ -136,8 +139,9 @@ test('existing wishes, CRUD, real product images, family cards and responsive la
 test('new wishes and surprise gifts reuse the product image without changing privacy', async ({ page }) => {
   await login(page)
   await page.goto('/my-wishes')
+  await page.getByRole('button', { name: 'Añadir deseo' }).tap()
   await page.getByLabel('¿Qué te gustaría recibir?').fill('Altavoces añadidos desde el formulario')
-  await page.getByLabel('Enlace (opcional)').fill(product)
+  await page.getByLabel('Enlace del producto').fill(product)
   await page.getByRole('button', { name: 'Añadir a mi carta' }).tap()
   const card = await wishCard(page, 'Altavoces añadidos desde el formulario')
   await card.scrollIntoViewIfNeeded()

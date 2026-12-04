@@ -1,97 +1,49 @@
 'use client'
-import { useDialogFocus } from '@/hooks/useDialogFocus'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
+import { Art, type ArtName } from './art'
 import { cn } from '@/lib/utils'
 
 interface ModalProps {
   isOpen: boolean
   onClose: () => void
   title: string
-  children: React.ReactNode
+  children: ReactNode
+  footer?: ReactNode
+  art?: ArtName
   className?: string
   preventClose?: boolean
-  size?: 'sm' | 'md' | 'lg' | 'xl'
+  size?: 'md' | 'lg'
 }
 
-const sizeClasses = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-2xl',
-  xl: 'max-w-4xl',
-}
-
-export function Modal({
-  isOpen,
-  onClose,
-  title,
-  children,
-  className,
-  preventClose = false,
-  size = 'md',
-}: ModalProps) {
-  const modalRef = useRef<HTMLDivElement>(null)
-
-  // Close on escape key
+/** Bottom sheet on phones, centered dialog from 640 px. Escape, backdrop and ✕ close it unless busy. */
+export function Modal({ isOpen, onClose, title, children, footer, art, className, preventClose = false, size = 'md' }: ModalProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  useDialogFocus(isOpen, ref)
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && !preventClose) {
-        onClose()
-      }
-    }
-
-    document.addEventListener('keydown', handleEscape)
-    return () => document.removeEventListener('keydown', handleEscape)
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !preventClose) onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
   }, [isOpen, preventClose, onClose])
-
-  useDialogFocus(isOpen, modalRef)
-
   if (!isOpen) return null
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-    >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/50 animate-fade-in"
-        onClick={preventClose ? undefined : onClose}
-      />
-
-      {/* Modal */}
-      <div
-        ref={modalRef}
-        tabIndex={-1}
-        className={cn(
-          'relative bg-white rounded-xl shadow-2xl w-full mx-4 max-h-[90svh] overflow-y-auto animate-scale-in',
-          sizeClasses[size],
-          className
-        )}
-      >
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-          <h2
-            id="modal-title"
-            className="text-lg font-semibold text-foreground"
-          >
-            {title}
-          </h2>
+    <div className="dialog-root" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div className="dialog-backdrop" onClick={preventClose ? undefined : onClose} />
+      <div ref={ref} tabIndex={-1} className={cn('dialog-panel', size === 'lg' && 'dialog-lg', className)}>
+        <div className="dialog-head">
+          {art && <Art name={art} size={44} />}
+          <h2 id={titleId}>{title}</h2>
           {!preventClose && (
-            <button
-              onClick={onClose}
-              className="text-muted hover:text-foreground transition-colors"
-              aria-label="Cerrar"
-            >
-              ✕
+            <button type="button" onClick={onClose} className="icon-btn -mr-2" aria-label="Cerrar">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             </button>
           )}
         </div>
-
-        {/* Content */}
-        {children}
+        <div className="dialog-body">{children}</div>
+        {footer && <div className="dialog-foot">{footer}</div>}
       </div>
     </div>
   )

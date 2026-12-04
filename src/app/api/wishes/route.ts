@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ success: false, error: 'Datos inválidos' }, { status: 400 })
     const { title, description, url, priority } = body
-    const validationError = giftError(body)
+    const validationError = giftError(body, false, true)
     if (validationError) return NextResponse.json({ success: false, error: validationError }, { status: 400 })
 
     if (!title || typeof title !== 'string' || title.trim().length === 0) {
@@ -120,7 +120,7 @@ export async function PUT(request: NextRequest) {
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ success: false, error: 'Datos inválidos' }, { status: 400 })
     const { id, title, description, url, priority } = body
-    const validationError = giftError(body, true)
+    const validationError = giftError(body, true, true)
     if (validationError) return NextResponse.json({ success: false, error: validationError }, { status: 400 })
 
     if (!isId(id)) {

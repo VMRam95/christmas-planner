@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback, createContext, useContext, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/toast'
+import { clearApiCache } from '@/hooks/useApi'
+import { disablePush } from '@/lib/pwa'
 
 import type { User } from '@/types'
 
@@ -66,8 +68,12 @@ function useAuthState() {
 
   const logout = useCallback(async () => {
     try {
+      // This device stops receiving the member's pushes and forgets cached family photos and data.
+      await disablePush().catch(() => null)
       const response = await fetch('/api/auth', { method: 'DELETE' })
       if (!response.ok) throw new Error('No se pudo cerrar la sesión')
+      clearApiCache()
+      navigator.serviceWorker?.controller?.postMessage('logout')
       setState({ user: null, isLoading: false, error: null })
       router.push('/')
     } catch {

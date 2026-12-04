@@ -3,50 +3,23 @@
 import { useState } from 'react'
 import { cn, getInitials, getAvatarColor } from '@/lib/utils'
 
-import type { HTMLAttributes } from 'react'
+const sizes = { xs: 32, sm: 40, md: 48, lg: 64, xl: 96 } as const
 
-type MemberAvatarProps = HTMLAttributes<HTMLDivElement> & {
-  name: string
-  avatarUrl?: string | null
-  size?: 'sm' | 'md' | 'lg'
-}
-
-const sizeStyles = {
-  sm: 'w-10 h-10 text-sm',
-  md: 'w-12 h-12 text-base',
-  lg: 'w-16 h-16 text-xl',
-}
-
-export function MemberAvatar({
-  className,
-  name,
-  avatarUrl,
-  size = 'md',
-  ...props
-}: MemberAvatarProps) {
-  const [imageError, setImageError] = useState(false)
-  const showImage = avatarUrl && !imageError
-
+/** Profile photo with initials fallback. Decorative: the name is always shown next to it. */
+export function MemberAvatar({ name, avatarUrl, size = 'md', className }: { name: string; avatarUrl?: string | null; size?: keyof typeof sizes; className?: string }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const px = sizes[size]
+  const showImage = !!avatarUrl && failedUrl !== avatarUrl
   return (
-    <div
-      className={cn(
-        'rounded-full flex items-center justify-center text-white font-semibold shrink-0 overflow-hidden',
-        !showImage && getAvatarColor(name),
-        sizeStyles[size],
-        className
-      )}
-      {...props}
+    <span
+      aria-hidden="true"
+      className={cn('relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-white', !showImage && getAvatarColor(name), className)}
+      style={{ width: px, height: px, fontSize: px * 0.36 }}
     >
-      {showImage ? (
-        <img
-          src={avatarUrl}
-          alt={name}
-          className="w-full h-full object-cover"
-          onError={() => setImageError(true)}
-        />
-      ) : (
-        getInitials(name)
-      )}
-    </div>
+      {showImage
+        // eslint-disable-next-line @next/next/no-img-element -- remote Supabase photo, cached by the service worker
+        ? <img src={avatarUrl} alt="" width={px} height={px} decoding="async" className="h-full w-full object-cover" onError={() => setFailedUrl(avatarUrl)} />
+        : getInitials(name)}
+    </span>
   )
 }
