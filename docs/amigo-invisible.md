@@ -38,8 +38,22 @@ está en `supabase/templates/secret-santa.html` y la usa el adaptador
 
 Migración 008 aplicada en el Supabase alojado, plantilla `christmas-planner/secret-santa-draw` v1
 creada en el email-service y código en `main` (PR #3). Detalle en
-[rediseno-app-2026-12.md](rediseno-app-2026-12.md#publicación-04122026). Falta el sorteo real,
-que lanza el administrador desde `/admin`.
+[rediseno-app-2026-12.md](rediseno-app-2026-12.md#publicación-04122026). 
+
+## Sorteo 2026
+
+Hecho el 04/12/2026 por orden del propietario: los 5 miembros, sin exclusiones, sin presupuesto
+ni fecha. Las claves sensibles de Vercel no se pueden descargar, así que el agente no pudo usar el
+botón de `/admin`; replicó su efecto:
+- reparto aleatorio calculado dentro de la base de datos (muestreo con rechazo sobre
+  `gen_random_uuid()`) y guardado con `save_secret_santa_config` y `save_secret_santa_result`, sin
+  devolver nunca las parejas;
+- los 5 avisos de la campana con el mismo texto que `notifySecretSantaDraw`;
+- correo `christmas-planner/secret-santa-draw` enviado una vez con el cliente de la app: 5 enviados,
+  0 fallos (`artifacts/redesign-6111/publicacion/envio-correos-recibo.json`, sin versionar).
+
+Comprobado por recuentos: 5 participantes, 5 asignaciones, 5 regaladores y 5 destinatarios
+distintos, ninguno consigo mismo. Para repetirlo: «Repetir sorteo» en `/admin` (vuelve a enviar).
 
 ## Validación local (04/12/2026)
 

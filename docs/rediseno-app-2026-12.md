@@ -89,5 +89,6 @@ Autorizada por el propietario («Publicar todo ahora»). Sin sorteo real ni corr
 
 1. Claves VAPID añadidas en Vercel (producción) el 04/12/2026; la privada como sensible, solo en
    Vercel. Si se regenera, los dispositivos tendrán que volver a activar los avisos.
-2. Hacer el sorteo real desde Administración (envía los correos si `EMAIL_DELIVERY_ENABLED=true`).
+2. Sorteo 2026 hecho el 04/12/2026 por orden del propietario (ver
+   [amigo-invisible.md](amigo-invisible.md#sorteo-2026)).
 3. Probar instalación y avisos en un móvil real.
