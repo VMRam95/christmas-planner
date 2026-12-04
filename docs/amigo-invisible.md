@@ -34,12 +34,12 @@ plantilla `christmas-planner/secret-santa-draw` (variables `to_name`, `year`, `b
 está en `supabase/templates/secret-santa.html` y la usa el adaptador
 `scripts/local-email-service.mjs`.
 
-## Publicación (pendiente de autorización)
+## Publicación (04/12/2026)
 
-1. Aplicar la migración 008 en el Supabase alojado.
-2. Crear la plantilla `christmas-planner/secret-santa-draw` con el MCP `email-templates`
-   a partir de la copia local (previsualizada sin guardar el 04/12/2026).
-3. Mergear a `main` (Vercel despliega) y hacer el sorteo real desde `/admin`.
+Migración 008 aplicada en el Supabase alojado, plantilla `christmas-planner/secret-santa-draw` v1
+creada en el email-service y código en `main` (PR #3). Detalle en
+[rediseno-app-2026-12.md](rediseno-app-2026-12.md#publicación-04122026). Falta el sorteo real,
+que lanza el administrador desde `/admin`.
 
 ## Validación local (04/12/2026)
 
