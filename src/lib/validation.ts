@@ -16,3 +16,15 @@ export function passwordError(value: unknown): string | null {
     ? 'La contraseña debe tener entre 12 y 128 caracteres.'
     : null
 }
+
+/** Validates a browser PushSubscription.toJSON() payload before it is stored. */
+export function parseSubscription(value: unknown) {
+  if (!value || typeof value !== 'object') return null
+  const { endpoint, keys } = value as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }
+  if (typeof endpoint !== 'string' || endpoint.length > 2048 || !keys || typeof keys !== 'object') return null
+  try { if (new URL(endpoint).protocol !== 'https:') return null } catch { return null }
+  const b64 = /^[A-Za-z0-9_-]+=*$/
+  if (typeof keys.p256dh !== 'string' || keys.p256dh.length > 256 || !b64.test(keys.p256dh)) return null
+  if (typeof keys.auth !== 'string' || keys.auth.length > 64 || !b64.test(keys.auth)) return null
+  return { endpoint, p256dh: keys.p256dh, auth: keys.auth }
+}

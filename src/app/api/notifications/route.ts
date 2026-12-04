@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// PUT - Mark notifications as read
+// PUT - Mark notifications as read (or unread with unread: true)
 export async function PUT(request: NextRequest) {
   try {
     const session = await getSession()
@@ -86,7 +86,8 @@ export async function PUT(request: NextRequest) {
 
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ success: false, error: 'Datos inválidos' }, { status: 400 })
-    const { notification_ids, mark_all } = body
+    const { notification_ids, mark_all, unread } = body
+    if (unread !== undefined && unread !== true) return NextResponse.json({ success: false, error: 'Datos inválidos' }, { status: 400 })
 
     const supabase = createServerClient()
 
@@ -106,13 +107,13 @@ export async function PUT(request: NextRequest) {
         )
       }
     } else if (Array.isArray(notification_ids) && notification_ids.length > 0 && notification_ids.length <= 100 && notification_ids.every(isId)) {
-      // Mark specific notifications as read
-      const { error } = await supabase
+      // Mark specific notifications as read, or back to unread
+      const query = supabase
         .from('notifications')
-        .update({ read_at: new Date().toISOString() })
+        .update({ read_at: unread ? null : new Date().toISOString() })
         .eq('user_id', session.user.id)
         .in('id', notification_ids)
-        .is('read_at', null)
+      const { error } = await (unread ? query.not('read_at', 'is', null) : query.is('read_at', null))
 
       if (error) {
         console.error('Error marking notifications as read:', error)

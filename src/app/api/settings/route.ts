@@ -77,14 +77,21 @@ export async function PUT(request: NextRequest) {
 
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ success: false, error: 'Datos inválidos' }, { status: 400 })
-    const { email_notifications_enabled } = body
-
-    if (typeof email_notifications_enabled !== 'boolean') {
-      return NextResponse.json(
-        { success: false, error: 'email_notifications_enabled debe ser un booleano' },
-        { status: 400 }
-      )
+    const { email_notifications_enabled, seen_release, tour_completed } = body
+    const changes: Record<string, unknown> = {}
+    if (email_notifications_enabled !== undefined) {
+      if (typeof email_notifications_enabled !== 'boolean') return NextResponse.json({ success: false, error: 'email_notifications_enabled debe ser un booleano' }, { status: 400 })
+      changes.email_notifications_enabled = email_notifications_enabled
     }
+    if (seen_release !== undefined) {
+      if (typeof seen_release !== 'string' || !/^[\w.-]{1,40}$/.test(seen_release)) return NextResponse.json({ success: false, error: 'Versión inválida' }, { status: 400 })
+      changes.seen_release = seen_release
+    }
+    if (tour_completed !== undefined) {
+      if (tour_completed !== true) return NextResponse.json({ success: false, error: 'tour_completed debe ser true' }, { status: 400 })
+      changes.tour_completed_at = new Date().toISOString()
+    }
+    if (Object.keys(changes).length === 0) return NextResponse.json({ success: false, error: 'Sin cambios' }, { status: 400 })
 
     const supabase = createServerClient()
 
@@ -92,10 +99,7 @@ export async function PUT(request: NextRequest) {
     const { data, error } = await supabase
       .from('user_preferences')
       .upsert(
-        {
-          user_id: session.user.id,
-          email_notifications_enabled,
-        },
+        { user_id: session.user.id, ...changes },
         {
           onConflict: 'user_id',
         }

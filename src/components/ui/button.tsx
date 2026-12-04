@@ -13,22 +13,17 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary:
-    'bg-christmas-green text-white hover:bg-christmas-green-dark focus:ring-christmas-green',
-  secondary:
-    'bg-christmas-green text-white hover:bg-christmas-green-dark focus:ring-christmas-green',
-  outline:
-    'border border-border text-christmas-green hover:bg-christmas-green hover:text-white focus:ring-christmas-green',
-  ghost:
-    'text-christmas-green hover:bg-christmas-green/10 focus:ring-christmas-green',
-  danger:
-    'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
+  primary: 'bg-christmas-green text-white shadow-[0_8px_18px_-10px_rgb(23_62_50/.7)] hover:bg-christmas-green-dark',
+  secondary: 'bg-[var(--green-tint)] text-christmas-green-dark hover:bg-[#d6e5d9]',
+  outline: 'border border-border bg-white text-christmas-green-dark hover:border-christmas-green/40 hover:bg-[var(--surface-2)]',
+  ghost: 'text-christmas-green-dark hover:bg-[var(--green-tint)]',
+  danger: 'bg-christmas-red text-white hover:bg-christmas-red-dark',
 }
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-base',
-  lg: 'px-6 py-3 text-lg',
+  sm: 'px-4 text-sm',
+  md: 'px-5 text-[0.95rem]',
+  lg: 'px-6 min-h-13 text-base',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -48,11 +43,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-xl font-medium min-h-11',
-          'focus:outline-none focus:ring-2 focus:ring-offset-2',
-          'disabled:opacity-50 disabled:cursor-not-allowed',
-          'transition-colors duration-200',
-          'cursor-pointer',
+          'inline-flex items-center justify-center gap-2 rounded-full font-semibold min-h-11 cursor-pointer',
+          'transition-[background-color,transform,box-shadow] duration-150 active:scale-[.97]',
+          'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
           variantStyles[variant],
           sizeStyles[size],
           className

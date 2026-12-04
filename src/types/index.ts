@@ -102,7 +102,7 @@ export const PRIORITY_LABELS: Record<Wish['priority'], string> = {
 }
 
 export const PRIORITY_COLORS: Record<Wish['priority'], string> = {
-  1: 'bg-gray-100 text-gray-700',
-  2: 'bg-christmas-gold/20 text-christmas-gold-dark',
-  3: 'bg-christmas-red/20 text-christmas-red',
+  1: 'chip-muted',
+  2: 'chip-gold',
+  3: 'chip-red',
 }

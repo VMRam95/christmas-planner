@@ -10,8 +10,7 @@ export function Card({ className, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'bg-white rounded-2xl shadow-[0_3px_16px_#243b3305] border border-border',
-        'overflow-hidden',
+        'surface overflow-hidden',
         className
       )}
       {...props}
@@ -28,7 +27,7 @@ type CardHeaderProps = HTMLAttributes<HTMLDivElement> & {
 export function CardHeader({ className, children, ...props }: CardHeaderProps) {
   return (
     <div
-      className={cn('px-6 py-4 border-b border-border', className)}
+      className={cn('px-5 pt-5 pb-2', className)}
       {...props}
     >
       {children}
@@ -43,7 +42,7 @@ type CardTitleProps = HTMLAttributes<HTMLHeadingElement> & {
 export function CardTitle({ className, children, ...props }: CardTitleProps) {
   return (
     <h3
-      className={cn('text-lg font-semibold text-foreground', className)}
+      className={cn('text-lg font-bold text-christmas-green-dark tracking-[-0.01em]', className)}
       {...props}
     >
       {children}
@@ -57,7 +56,7 @@ type CardContentProps = HTMLAttributes<HTMLDivElement> & {
 
 export function CardContent({ className, children, ...props }: CardContentProps) {
   return (
-    <div className={cn('px-6 py-4', className)} {...props}>
+    <div className={cn('px-5 pb-5 pt-2', className)} {...props}>
       {children}
     </div>
   )
@@ -70,7 +69,7 @@ type CardFooterProps = HTMLAttributes<HTMLDivElement> & {
 export function CardFooter({ className, children, ...props }: CardFooterProps) {
   return (
     <div
-      className={cn('px-6 py-4 border-t border-border bg-gray-50/50', className)}
+      className={cn('px-5 py-4 border-t border-border bg-[var(--surface-2)]', className)}
       {...props}
     >
       {children}

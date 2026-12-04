@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { giftError, isId, isEmail, passwordError } from '../src/lib/validation.ts'
+import { giftError, isId, isEmail, passwordError, parseSubscription } from '../src/lib/validation.ts'
 test('reject empty/oversized titles, incorrect types and out-of-range priorities', () => {
   for (const title of ['', '  ', 4, 'x'.repeat(121)]) assert.ok(giftError({ title }))
   for (const priority of [0, 4, '2', null]) assert.ok(giftError({ title: 'Libro', priority }))
@@ -23,4 +23,12 @@ test('IDs and emails reject malformed values without throwing', () => {
 test('password limits accept long phrases and reject invalid boundary values', () => {
   for (const value of [null, 12, '', 'x'.repeat(11), 'x'.repeat(129)]) assert.ok(passwordError(value))
   for (const value of ['x'.repeat(12), 'x'.repeat(128), 'cuatro palabras para recordar']) assert.equal(passwordError(value), null)
+})
+
+test('push subscriptions need an https endpoint and base64url keys within limits', () => {
+  const keys = { p256dh: 'B' + 'A'.repeat(86), auth: 'q1w2e3r4t5y6u7i8o9p0Aa' }
+  assert.deepEqual(parseSubscription({ endpoint: 'https://push.example/abc', keys, expirationTime: null }), { endpoint: 'https://push.example/abc', ...keys })
+  for (const endpoint of ['http://push.example/abc', 'javascript:alert(1)', 'nota url', 'https://x/' + 'a'.repeat(2048), 4]) assert.equal(parseSubscription({ endpoint, keys }), null)
+  for (const bad of [{ ...keys, p256dh: 'con espacios' }, { ...keys, auth: 'x'.repeat(65) }, { ...keys, p256dh: 'A'.repeat(257) }, { p256dh: keys.p256dh }, null]) assert.equal(parseSubscription({ endpoint: 'https://push.example/abc', keys: bad }), null)
+  for (const value of [null, undefined, 'texto', [], {}]) assert.equal(parseSubscription(value), null)
 })

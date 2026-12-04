@@ -10,11 +10,11 @@ type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  default: 'bg-gray-100 text-gray-700',
-  success: 'bg-christmas-green/20 text-christmas-green-dark',
-  warning: 'bg-christmas-gold/20 text-christmas-gold-dark',
-  error: 'bg-christmas-red/20 text-christmas-red',
-  info: 'bg-blue-100 text-blue-700',
+  default: 'chip-muted',
+  success: 'chip-green',
+  warning: 'chip-gold',
+  error: 'chip-red',
+  info: 'chip-green',
 }
 
 export function Badge({
@@ -26,8 +26,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2.5 py-0.5 rounded-full',
-        'text-xs font-medium',
+        'chip',
         variantStyles[variant],
         className
       )}
