@@ -253,6 +253,13 @@ export default function DashboardPage() {
           </p>
         </div>
 
+        <Link href="/amigo-invisible" className="mb-3 sm:mb-4 flex items-center gap-3 rounded-lg border border-christmas-gold bg-white p-4 hover:shadow-md transition-all">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/art/amigo-invisible.webp" alt="" width={48} height={48} className="h-12 w-12 shrink-0" />
+          <span className="min-w-0 flex-1"><span className="block font-semibold text-foreground">Amigo invisible</span><span className="block text-sm text-muted">Descubre a quién le regalas este año</span></span>
+          <span className="inline-flex min-h-[44px] sm:min-h-[36px] items-center rounded-lg bg-christmas-green px-3 text-sm font-medium text-white">Ver</span>
+        </Link>
+
         {/* Quick actions - More compact with SectionCard */}
         <div className="mb-4 sm:mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <Link href="/my-wishes">

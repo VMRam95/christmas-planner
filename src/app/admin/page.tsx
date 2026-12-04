@@ -13,6 +13,7 @@ import { Modal } from '@/components/ui/modal'
 import { Avatar } from '@/components/ui/avatar'
 import { useToast } from '@/components/ui/toast'
 import { BackLink } from '@/components/ui/back-link'
+import { SecretSantaAdmin } from '@/components/admin/SecretSantaAdmin'
 
 import type { User } from '@/types'
 
@@ -536,6 +537,8 @@ Si es tu primer acceso, pulsa Crear o recuperar contraseña para elegirla por em
             Gestiona los miembros de tu familia navideña
           </p>
         </div>
+
+        <SecretSantaAdmin members={users} />
 
         {/* Main section header */}
         <div className="mb-3 sm:mb-4">

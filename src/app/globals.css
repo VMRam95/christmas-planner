@@ -185,7 +185,7 @@ main:not(.login-layout) > div:first-of-type h1 { font-size: clamp(1.6rem, 4vw, 2
 .user-chip { display: flex; align-items: center; gap: .6rem; font-size: .8rem; }
 .user-initial { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #e6ede3; color: var(--christmas-green); font-weight: 600; }
 .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: flex; background: #fff; border-top: 1px solid var(--border); padding: .5rem .6rem max(.5rem, env(safe-area-inset-bottom)); gap: .3rem; }
-.mobile-nav a { flex: 1; display: flex; flex-direction: column; gap: .2rem; align-items: center; border-radius: .75rem; padding: .3rem; font-size: .7rem; font-weight: 600; min-height: 3rem; }
+.mobile-nav a { flex: 1; display: flex; flex-direction: column; gap: .2rem; align-items: center; border-radius: .75rem; padding: .3rem; font-size: .7rem; font-weight: 600; min-height: 3rem; min-width: 0; white-space: nowrap; }
 .mobile-nav a span { font-size: 1.35rem; line-height: 1.5rem; }
 .skip-link { position: fixed; top: -5rem; left: 1rem; z-index: 100; padding: .8rem; background: white; }
 .skip-link:focus { top: 1rem; }
