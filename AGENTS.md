@@ -18,6 +18,8 @@ la autenticación existentes. Usa pnpm.
   evidencias y recursos de esa entrega.
 - [Rediseño como app](docs/rediseno-app-2026-12.md): PWA, avisos, arte propio,
   validación y estado de la entrega actual.
+- [Amigo invisible](docs/amigo-invisible.md): sorteo, privacidad, avisos,
+  validación y pasos de publicación pendientes.
 
 ## Seguridad y cambios
 

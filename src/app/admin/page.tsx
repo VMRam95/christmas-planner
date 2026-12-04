@@ -12,6 +12,7 @@ import { MemberAvatar } from '@/components/ui/member-avatar'
 import { Art } from '@/components/ui/art'
 import { LoadingScreen } from '@/components/ui/loading-screen'
 import { useToast } from '@/components/ui/toast'
+import { SecretSantaAdmin } from '@/components/admin/SecretSantaAdmin'
 
 import type { User } from '@/types'
 
@@ -20,6 +21,7 @@ export default function AdminPage() {
   const { user, isLoading: authLoading, isAuthenticated } = useAuth()
   const { showToast } = useToast()
   const [users, setUsers] = useState<User[]>([])
+  const [adding, setAdding] = useState(false)
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(false)
   const [newUserName, setNewUserName] = useState('')
@@ -177,6 +179,7 @@ export default function AdminPage() {
         setNewUserName('')
         setNewUserEmail('')
         clearNewAvatar()
+        setAdding(false)
         showToast(`${data.data.name} agregado correctamente`, 'success')
       } else {
         showToast(data.error || 'Error al agregar usuario', 'error')
@@ -449,47 +452,18 @@ Si es tu primer acceso, pulsa Crear o recuperar contraseña para elegirla por em
       <main id="main-content" className="page page-narrow">
         <PageHeader title="Administración" subtitle="Quién forma parte de la familia en la app." back="/dashboard" help="/help#administracion" />
 
-        <section className="surface mb-4 p-5">
-          <h2 className="mb-4 flex items-center gap-3 text-lg font-bold text-christmas-green-dark"><Art name="familia" size={36} />Añadir miembro</h2>
-          <form onSubmit={handleAddUser} className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-2">
-              <Input id="name" label="Nombre" placeholder="Ej: María García" maxLength={80} value={newUserName} onChange={(e) => setNewUserName(e.target.value)} disabled={actionLoading} />
-              <Input id="email" label="Email" type="email" placeholder="Ej: maria@email.com" maxLength={254} value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} disabled={actionLoading} />
-            </div>
-            <div>
-              <label htmlFor="avatar" className="field-label">Foto (opcional)</label>
-              <div className="flex items-center gap-3">
-                {newUserAvatarPreview ? (
-                  <div className="relative shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={newUserAvatarPreview} alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-christmas-green" />
-                    <button type="button" onClick={clearNewAvatar} disabled={actionLoading} aria-label="Quitar foto" className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-christmas-red text-sm text-white">×</button>
-                  </div>
-                ) : (
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-border bg-[var(--surface-2)]"><Art name="camara" size={30} /></div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleNewAvatarChange} disabled={actionLoading} className="peer sr-only" />
-                  {fileButton('avatar', newUserAvatarFile)}
-                  <p className="mt-1 text-xs text-muted">JPG, PNG, WebP o GIF. Máximo 2 MB.</p>
-                </div>
-              </div>
-            </div>
-            {error && <p role="alert" className="form-alert">{error}</p>}
-            <Button type="submit" disabled={actionLoading || !newUserName.trim() || !newUserEmail.trim()} className="w-full sm:w-auto">
-              {uploadingAvatar ? 'Subiendo imagen...' : actionLoading ? 'Agregando...' : 'Agregar miembro'}
-            </Button>
-          </form>
-        </section>
+        {error && !adding && <p role="alert" className="form-alert mb-3">{error}</p>}
+        <SecretSantaAdmin members={users} />
 
-        <h2 className="section-title"><Art name="admin" size={30} />Miembros de Familia<span className="count">{users.length}</span></h2>
+        <div className="section-title"><h2 className="flex flex-1 items-center gap-[.6rem]"><Art name="admin" size={30} />Miembros de Familia<span className="count">{users.length}</span></h2>
+          <Button type="button" size="sm" onClick={() => setAdding(true)}>Añadir miembro</Button></div>
         {users.length === 0 ? (
-          <div className="surface flex flex-col items-center p-8 text-center"><Art name="familia" size={80} /><p className="mt-2 text-muted">No hay miembros registrados. Añade el primero arriba.</p></div>
+          <div className="surface flex flex-col items-center p-8 text-center"><Art name="familia" size={80} /><p className="mt-2 text-muted">No hay miembros registrados. Añade el primero con «Añadir miembro».</p></div>
         ) : (
           <ul className="surface list-divided overflow-hidden">
             {users.map((familyUser) => (
-              <li key={familyUser.id} className="flex flex-wrap items-center gap-3 p-3.5">
-                <MemberAvatar name={familyUser.name} avatarUrl={familyUser.avatar_url} size="md" />
+              <li key={familyUser.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+                <MemberAvatar name={familyUser.name} avatarUrl={familyUser.avatar_url} size="sm" />
                 {/* The minimum width moves the actions to their own line on phones instead of squeezing the email. */}
                 <div className="min-w-[12rem] flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
@@ -498,7 +472,7 @@ Si es tu primer acceso, pulsa Crear o recuperar contraseña para elegirla por em
                   </p>
                   <p className="text-sm text-muted [overflow-wrap:anywhere]">{familyUser.email}</p>
                 </div>
-                <div className="ml-auto flex items-center gap-1">
+                <div className="ml-auto flex items-center">
                   <button type="button" className="icon-btn" onClick={() => openInviteModal(familyUser)} disabled={actionLoading} aria-label={'Invitar a ' + familyUser.name}><Art name="correo" size={26} /></button>
                   <button type="button" className="icon-btn" onClick={() => openEditModal(familyUser)} disabled={actionLoading} aria-label={'Editar ' + familyUser.name}><Art name="editar" size={24} /></button>
                   <button type="button" className="icon-btn hover:!bg-[var(--red-tint)] disabled:opacity-30" onClick={() => openDeleteModal(familyUser)} disabled={actionLoading || familyUser.email === ADMIN_EMAIL} aria-label={'Eliminar ' + familyUser.name}><Art name="eliminar" size={24} /></button>
@@ -507,8 +481,41 @@ Si es tu primer acceso, pulsa Crear o recuperar contraseña para elegirla por em
             ))}
           </ul>
         )}
-        <p className="mt-4 text-center text-sm text-muted">Quien se elimina pierde el acceso, sus deseos y sus asignaciones.</p>
+        <p className="mt-3 text-center text-xs text-muted">Quien se elimina pierde el acceso, sus deseos y sus asignaciones.</p>
       </main>
+
+      <Modal isOpen={adding} onClose={() => { setAdding(false); setError('') }} title="Añadir miembro" art="familia" preventClose={actionLoading}
+        footer={<>
+          <Button type="button" variant="outline" onClick={() => { setAdding(false); setError('') }} disabled={actionLoading}>Cancelar</Button>
+          <Button type="submit" form="add-member" disabled={actionLoading || !newUserName.trim() || !newUserEmail.trim()}>{uploadingAvatar ? 'Subiendo imagen...' : actionLoading ? 'Agregando...' : 'Agregar miembro'}</Button>
+        </>}>
+        <form id="add-member" onSubmit={handleAddUser} className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            <Input id="name" label="Nombre" placeholder="Ej: María García" maxLength={80} value={newUserName} onChange={(e) => setNewUserName(e.target.value)} disabled={actionLoading} />
+            <Input id="email" label="Email" type="email" placeholder="Ej: maria@email.com" maxLength={254} value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} disabled={actionLoading} />
+          </div>
+          <div>
+            <label htmlFor="avatar" className="field-label">Foto (opcional)</label>
+            <div className="flex items-center gap-3">
+              {newUserAvatarPreview ? (
+                <div className="relative shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={newUserAvatarPreview} alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-christmas-green" />
+                  <button type="button" onClick={clearNewAvatar} disabled={actionLoading} aria-label="Quitar foto" className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-christmas-red text-sm text-white">×</button>
+                </div>
+              ) : (
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-border bg-[var(--surface-2)]"><Art name="camara" size={30} /></div>
+              )}
+              <div className="min-w-0 flex-1">
+                <input id="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleNewAvatarChange} disabled={actionLoading} className="peer sr-only" />
+                {fileButton('avatar', newUserAvatarFile)}
+                <p className="mt-1 text-xs text-muted">JPG, PNG, WebP o GIF. Máximo 2 MB.</p>
+              </div>
+            </div>
+          </div>
+          {error && <p role="alert" className="form-alert">{error}</p>}
+        </form>
+      </Modal>
 
       <Modal isOpen={editModal.isOpen} onClose={closeEditModal} title="Editar miembro" art="editar" preventClose={actionLoading}
         footer={<>

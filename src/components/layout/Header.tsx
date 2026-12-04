@@ -9,9 +9,10 @@ import { MemberAvatar } from '@/components/ui/member-avatar'
 import { Art, type ArtName } from '@/components/ui/art'
 
 export const ADMIN_EMAIL = 'victor.95.manuel@gmail.com'
-const links: { href: string; label: string; art: ArtName; tour: string }[] = [
+const links: { href: string; label: string; short?: string; art: ArtName; tour: string }[] = [
   { href: '/dashboard', label: 'Familia', art: 'nav-familia', tour: 'familia' },
   { href: '/my-wishes', label: 'Mi carta', art: 'nav-carta', tour: 'carta' },
+  { href: '/amigo-invisible', label: 'Amigo invisible', short: 'Amigo', art: 'nav-amigo', tour: 'amigo' },
   { href: '/settings', label: 'Mi cuenta', art: 'nav-cuenta', tour: 'cuenta' },
   { href: '/help', label: 'Ayuda', art: 'nav-ayuda', tour: 'ayuda' },
 ]
@@ -45,7 +46,7 @@ export function Header() {
       </div>
     </header>
     {isAuthenticated && <nav aria-label="Navegación móvil" className="tabbar">
-      {nav.map(link => <Link key={link.href} href={link.href} data-tour={link.tour} aria-current={isActive(link.href) ? 'page' : undefined}><Art name={link.art} size={30} />{link.label}</Link>)}
+      {nav.map(link => <Link key={link.href} href={link.href} data-tour={link.tour} aria-current={isActive(link.href) ? 'page' : undefined}><Art name={link.art} size={30} />{link.short ?? link.label}</Link>)}
     </nav>}
     {isAuthenticated && <Onboarding />}
   </>

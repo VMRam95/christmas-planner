@@ -2,8 +2,9 @@
 export const RELEASE = {
   id: '2026-12-app',
   date: 'Diciembre 2026',
-  title: 'Christmas Planner ahora es una app',
+  title: 'Amigo invisible y Christmas Planner como app',
   items: [
+    { art: 'amigo-invisible', title: 'Amigo invisible', text: 'El sorteo se hace en la app y avisa por la campana y por correo. Solo tú ves a quién le regalas.' },
     { art: 'instalar', title: 'Instálala en tu móvil', text: 'Añádela a tu pantalla de inicio y ábrela como cualquier otra app, sin barra del navegador.' },
     { art: 'campana', title: 'Avisos en el móvil', text: 'Activa las notificaciones en Mi cuenta y entérate al momento cuando alguien añade un deseo.' },
     { art: 'reloj', title: 'Mucho más rápida', text: 'Las fotos de los regalos y de la familia se guardan: al volver a una pantalla aparecen al instante.' },

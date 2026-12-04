@@ -87,6 +87,10 @@ export default function DashboardPage() {
             <Art name="regalo" size={52} />
             <span><h3>Regalo sorpresa</h3><p>Algo que no está en su carta</p></span>
           </button>
+          <Link href="/amigo-invisible" className="tile col-span-2 !flex-row items-center">
+            <Art name="amigo-invisible" size={52} />
+            <span><h3>Amigo invisible</h3><p>Descubre a quién le regalas este año</p></span>
+          </Link>
         </div>
 
         <h2 className="section-title"><Art name="familia" size={30} />Tu familia{others.length > 0 && <span className="count">{others.length}</span>}</h2>

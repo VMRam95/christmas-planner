@@ -60,3 +60,16 @@ test('an unconfirmed invitation can safely recover after a failed first delivery
     assert.ok(verified.data.user.email_confirmed_at)
   } finally { const { error } = await privileged.auth.admin.deleteUser(id); assert.equal(error, null) }
 })
+
+test('the Secret Santa draw is only reachable through the server', async () => {
+  const anon = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, options)
+  const tables = ['secret_santa_draws', 'secret_santa_participants', 'secret_santa_exclusions', 'secret_santa_assignments']
+  for (const table of tables) assert.equal((await anon.from(table).select('*').limit(1)).error?.code, '42501', table + ' must deny anonymous access')
+  const { error } = await anon.auth.signInWithPassword({ email: 'alice@example.test', password: 'Local-test-password-2026!' })
+  assert.equal(error, null)
+  for (const table of tables) assert.equal((await anon.from(table).select('*').limit(1)).error?.code, '42501', table + ' must deny members')
+  const id = '00000000-0000-0000-0000-000000000000'
+  assert.equal((await anon.rpc('reset_secret_santa_draw', { draw_id: id })).error?.code, '42501')
+  assert.equal((await anon.rpc('save_secret_santa_result', { draw_id: id, giver_ids: [], receiver_ids: [] })).error?.code, '42501')
+  assert.equal((await anon.rpc('save_secret_santa_config', { draw_id: id, participant_ids: [], exclusion_givers: [], exclusion_receivers: [] })).error?.code, '42501')
+})
