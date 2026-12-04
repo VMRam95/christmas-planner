@@ -16,6 +16,8 @@ la autenticación existentes. Usa pnpm.
   decisiones; las secciones antiguas pueden estar superadas por las posteriores.
 - [Imágenes de productos](docs/product-images.md): implementación, pruebas,
   evidencias, recursos y estado de la entrega actual.
+- [Amigo invisible](docs/amigo-invisible.md): sorteo, privacidad, avisos,
+  validación y pasos de publicación pendientes.
 
 ## Seguridad y cambios
 
