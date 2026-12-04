@@ -10,9 +10,9 @@ export function ProductImage({ url, title }: { url: string; title: string }) {
   return (
     <div className="relative flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-white sm:h-24 sm:w-24">
       {!loaded && (
-        <span className={`absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center text-[11px] text-muted ${failed ? '' : 'skeleton rounded-none'}`} role="img" aria-label={failed ? 'Sin imagen del producto' : 'Cargando imagen del producto'}>
-          <Art name="regalo" size={34} className={failed ? '' : 'opacity-60'} />
-          {failed ? 'Sin imagen' : 'Cargando imagen'}
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-[var(--surface-2)] text-center text-[11px] text-muted" role="img" aria-label={failed ? 'Sin imagen del producto' : 'Cargando imagen del producto'}>
+          {failed ? <Art name="regalo" size={34} /> : <span className="spinner spinner-sm" aria-hidden="true" />}
+          {failed ? 'Sin imagen' : 'Cargando foto'}
         </span>
       )}
       {!failed && (

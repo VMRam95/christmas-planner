@@ -192,7 +192,7 @@ button, [role=button], a { touch-action: manipulation; }
 
 /* Bottom tab bar (mobile) */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; gap: .25rem; padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)); background: rgb(255 255 255 / .92); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-top: 1px solid var(--border); }
-.tabbar a { flex: 1; max-width: 6.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 3.5rem; border-radius: 1rem; font-size: .7rem; font-weight: 650; color: var(--muted); transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+.tabbar a { flex: 1; min-width: 0; white-space: nowrap; max-width: 6.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 3.5rem; border-radius: 1rem; font-size: .7rem; font-weight: 650; color: var(--muted); transition: background-color 180ms var(--ease), color 180ms var(--ease); }
 .tabbar a .art { opacity: .72; filter: saturate(.55); transition: transform 220ms var(--ease), opacity 180ms, filter 180ms; }
 .tabbar a[aria-current=page] { background: var(--green-tint); color: var(--christmas-green-dark); }
 .tabbar a[aria-current=page] .art { opacity: 1; filter: none; transform: translateY(-1px) scale(1.06); }
@@ -278,19 +278,19 @@ button, [role=button], a { touch-action: manipulation; }
 
 /* Login */
 .login-layout { display: grid; min-height: 100dvh; grid-template-columns: 1.1fr 1fr; }
-.login-story { position: relative; overflow: hidden; background: radial-gradient(120% 120% at 100% 0%, #2c6b55 0%, #1d493a 45%, #143529 100%); color: #f7f5ef; padding: 2.5rem 3.5rem; display: flex; flex-direction: column; justify-content: space-between; }
-.login-story h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 4.6vw, 4.4rem); font-weight: 500; line-height: 1.05; letter-spacing: -.025em; margin: 1.25rem 0; }
+.login-story { position: relative; overflow: hidden; background: radial-gradient(120% 120% at 100% 0%, #2c6b55 0%, #1d493a 45%, #143529 100%); color: #f7f5ef; padding: 2rem 3rem; display: flex; flex-direction: column; justify-content: space-between; }
+.login-story h1 { font-family: var(--font-display); font-size: clamp(2rem, 3.8vw, 3.6rem); font-weight: 500; line-height: 1.05; letter-spacing: -.025em; margin: 1rem 0; }
 .login-story h1 em { color: #e2c991; }
 .login-story .lede { color: #d0ded2; max-width: 27rem; line-height: 1.7; font-size: .95rem; }
-.login-art { position: absolute; right: -2rem; bottom: -1rem; width: min(26rem, 45%); opacity: .95; pointer-events: none; }
-.login-form-panel { display: flex; justify-content: center; align-items: center; padding: 3rem 2rem; }
+.login-art { position: absolute; right: -2rem; bottom: -1rem; width: min(22rem, 40%); opacity: .95; pointer-events: none; }
+.login-form-panel { display: flex; justify-content: center; align-items: center; padding: 2rem; }
 @media (max-width: 767px) {
   .login-layout { display: block; }
-  .login-story { padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem 1.5rem; min-height: 15rem; }
-  .login-story h1 { font-size: 2.05rem; margin: .75rem 0; max-width: 15rem; }
-  .login-story .lede { font-size: .85rem; max-width: 14rem; }
-  .login-art { width: 9rem; right: -1.25rem; bottom: -.5rem; }
-  .login-form-panel { padding: 1.75rem 1.25rem 3rem; }
+  .login-story { padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 1.1rem; min-height: 0; }
+  .login-story h1 { font-size: 1.6rem; margin: .5rem 0 .35rem; max-width: 14rem; }
+  .login-story .lede { display: none; }
+  .login-art { width: 6.5rem; right: -.75rem; bottom: -.5rem; }
+  .login-form-panel { padding: 1.25rem 1.25rem 2rem; }
 }
 
 @media (min-width: 1024px) {
@@ -311,3 +311,13 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .field-error:focus { box-shadow: 0 0 0 4px rgb(165 64 69 / .14); border-color: var(--christmas-red); }
 .form-alert { border-radius: var(--radius); background: var(--red-tint); color: var(--christmas-red-dark); padding: .75rem 1rem; font-size: .9rem; }
 @media (max-width: 359px) { .brand-name { display: none; } }
+
+/* Busy states: a spinner with a message for each action, as in the Publications app. */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { display: inline-block; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border: 3px solid rgb(35 92 72 / .18); border-top-color: var(--christmas-green); border-radius: 50%; animation: spin .8s linear infinite; }
+.spinner-sm { width: 1.5rem; height: 1.5rem; border-width: 2.5px; }
+.busy-overlay { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1.5rem; background: rgb(18 32 26 / .35); animation: fade-in 150ms var(--ease); }
+.busy-card { display: flex; flex-direction: column; align-items: center; gap: .55rem; min-width: 15rem; max-width: 20rem; padding: 1.5rem 1.75rem; border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow-lift); text-align: center; }
+.busy-card strong { color: var(--christmas-green-dark); }
+.busy-card small { font-size: .85rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: spin 2.4s linear infinite !important; } }

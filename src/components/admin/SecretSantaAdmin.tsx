@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Art } from '@/components/ui/art'
 import { Button } from '@/components/ui/button'
@@ -36,6 +36,7 @@ export function SecretSantaAdmin({ members }: { members: User[] }) {
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState<'draw' | 'reset' | null>(null)
   const [notices, setNotices] = useState<Notices | null>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
 
   const apply = (data: Config, preselect: string[] = []) => {
     setConfig(data)
@@ -70,19 +71,22 @@ export function SecretSantaAdmin({ members }: { members: User[] }) {
     finally { setBusy(false); setConfirm(null) }
   }
   const save = () => run(async () => { apply(await call('PUT', payload())); showToast('Sorteo guardado', 'success') })
+  // The button that opened the confirmation disappears with the new state, so focus moves to the card title.
+  const focusTitle = () => setTimeout(() => titleRef.current?.focus(), 0)
   const draw = () => run(async () => {
     await call('PUT', payload())
     const result = await call('POST')
     apply(result); setNotices(result.notices ?? null)
     showToast('Sorteo hecho. Cada participante ya puede ver a quién le regala.', 'success')
+    focusTitle()
   })
-  const reset = () => run(async () => { apply(await call('DELETE')); setNotices(null); showToast('Sorteo anulado. Puedes cambiarlo y volver a sortear.', 'success') })
+  const reset = () => run(async () => { apply(await call('DELETE')); setNotices(null); showToast('Sorteo anulado. Puedes cambiarlo y volver a sortear.', 'success'); focusTitle() })
 
   return (
     <section className="surface mb-2 p-4" id="amigo-invisible" aria-labelledby="santa-title">
       <div className="flex items-center gap-3">
         <Art name="amigo-invisible" size={40} />
-        <h2 id="santa-title" className="flex-1 text-lg font-bold text-christmas-green-dark">Amigo invisible {config?.draw?.year ?? ''}</h2>
+        <h2 id="santa-title" ref={titleRef} tabIndex={-1} className="flex-1 outline-none text-lg font-bold text-christmas-green-dark">Amigo invisible {config?.draw?.year ?? ''}</h2>
         {config && <span className={`chip ${drawn ? 'chip-green' : 'chip-muted'}`}>{drawn ? 'Sorteado' : 'Sin sortear'}</span>}
       </div>
       <p className="mt-1 text-sm text-muted">Nadie ve quién regala a quién, tampoco tú aquí. Cada persona ve solo el suyo en <Link href="/amigo-invisible" className="underline">Amigo invisible</Link>.</p>
@@ -112,10 +116,10 @@ export function SecretSantaAdmin({ members }: { members: User[] }) {
               <legend className="field-label">Parejas que no se regalan entre sí <span className="font-normal text-muted">(opcional)</span></legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
                 <select aria-label="Primera persona de la pareja" className="field" value={pairA} onChange={e => setPairA(e.target.value)}>
-                  <option value="">Elige a alguien</option>{participants.map(id => <option key={id} value={id}>{name(id)}</option>)}
+                  <option value="">Elige…</option>{participants.map(id => <option key={id} value={id}>{name(id)}</option>)}
                 </select>
                 <select aria-label="Segunda persona de la pareja" className="field" value={pairB} onChange={e => setPairB(e.target.value)}>
-                  <option value="">Elige a alguien</option>{participants.filter(id => id !== pairA).map(id => <option key={id} value={id}>{name(id)}</option>)}
+                  <option value="">Elige…</option>{participants.filter(id => id !== pairA).map(id => <option key={id} value={id}>{name(id)}</option>)}
                 </select>
                 <Button type="button" variant="secondary" className="col-span-2 sm:col-span-1" disabled={!pairA || !pairB} onClick={addExclusion}>Añadir</Button>
               </div>

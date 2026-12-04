@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
 import { Art } from '@/components/ui/art'
 import { LoadingScreen } from '@/components/ui/loading-screen'
+import { Busy } from '@/components/ui/busy'
 import { useToast } from '@/components/ui/toast'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import type { Wish, SurpriseGift } from '@/types'
@@ -72,7 +73,7 @@ export default function MyWishesPage() {
         </PageHeader>
 
         {wishes.loading ? (
-          <div className="space-y-3" aria-label="Cargando tus deseos">{[0, 1, 2].map(i => <div key={i} className="skeleton h-28" />)}</div>
+          <Busy title="Cargando tu carta…" detail="Un momento: traemos tus deseos" />
         ) : wishes.error ? (
           <div role="alert" className="form-alert">{wishes.error} <button className="font-semibold underline" onClick={wishes.reload}>Reintentar</button></div>
         ) : list.length === 0 ? (
@@ -114,6 +115,9 @@ export default function MyWishesPage() {
           isLoading={saving}
         />
       </Modal>
+
+      {saving && <Busy overlay title={editing ? 'Guardando los cambios…' : 'Añadiendo a tu carta…'} detail="Buscamos también la foto del producto" />}
+      {deleting && <Busy overlay title="Eliminando el deseo…" detail={toDelete?.title} />}
 
       <ConfirmModal
         isOpen={!!toDelete}

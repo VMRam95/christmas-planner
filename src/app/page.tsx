@@ -33,19 +33,19 @@ export default function HomePage() {
       <section className="login-form-panel">
         <div className="w-full max-w-sm">
           <p className="eyebrow text-christmas-green">Tu Navidad, en un solo lugar</p>
-          <h2 className="mb-2 mt-3 font-display text-4xl font-semibold tracking-tight text-christmas-green-dark">Qué alegría verte.</h2>
-          <p className="text-muted mb-8">Entra para preparar algo especial.</p>
-          <form onSubmit={async (e) => { e.preventDefault(); await login(email.trim(), password) }} className="space-y-5">
+          <h2 className="mb-1 mt-2 font-display text-3xl font-semibold tracking-tight text-christmas-green-dark">Qué alegría verte.</h2>
+          <p className="text-muted mb-5">Entra para preparar algo especial.</p>
+          <form onSubmit={async (e) => { e.preventDefault(); await login(email.trim(), password) }} className="space-y-4">
             <Input label="Email" type="email" autoComplete="username" placeholder="tu@email.com" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={isLoading} />
             <div>
               <div className="relative"><Input label="Contraseña" type={visible ? 'text' : 'password'} autoComplete="current-password" required maxLength={128} value={password} onChange={e => setPassword(e.target.value)} disabled={isLoading} className="pr-20" /><button type="button" className="absolute right-3 bottom-1 min-h-11 text-xs font-medium text-christmas-green" onClick={() => setVisible(!visible)} aria-pressed={visible}>{visible ? 'Ocultar' : 'Mostrar'}</button></div>
-              <Link href="/forgot-password" className="block mt-3 text-sm text-christmas-green text-right">Crear o recuperar contraseña</Link>
+              <Link href="/forgot-password" className="ml-auto flex min-h-11 w-fit items-center text-sm text-christmas-green">Crear o recuperar contraseña</Link>
             </div>
             {error && <p role="alert" className="form-alert">{error}</p>}
             <Button type="submit" className="w-full" size="lg" isLoading={isLoading}>Entrar en mi Navidad </Button>
           </form>
-          <p className="mt-7 flex items-start justify-center gap-2 text-center text-sm text-muted"><Art name="secreto" size={22} className="shrink-0" /><span>Acceso privado para la familia. Tu carta es tuya y las sorpresas se quedan en secreto.</span></p>
-          <div className="flex justify-center gap-5 mt-8 text-sm"><Link href="/help" className="text-christmas-green">Manual de usuario</Link><Link href="/help#novedades" className="text-christmas-green">Novedades</Link></div>
+          <p className="mt-5 flex items-start justify-center gap-2 text-center text-xs text-muted"><Art name="secreto" size={22} className="shrink-0" /><span>Acceso privado para la familia. Tu carta es tuya y las sorpresas se quedan en secreto.</span></p>
+          <div className="mt-3 flex justify-center gap-5 text-sm"><Link href="/help" className="inline-flex min-h-11 items-center text-christmas-green">Manual de usuario</Link><Link href="/help#novedades" className="inline-flex min-h-11 items-center text-christmas-green">Novedades</Link></div>
         </div>
       </section>
     </main>

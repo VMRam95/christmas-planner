@@ -1,15 +1,21 @@
 import { test, expect, type APIRequestContext, type PlaywrightWorkerArgs } from '@playwright/test'
+import { RELEASE } from '../src/lib/release'
 
 const password = 'Local-test-password-2026!'
 const ADMIN = 'victor.95.manuel@gmail.com'
 const MEMBERS = ['alice@example.test', 'bruno@example.test', 'clara@example.test']
-const shots = 'artifacts/secret-santa-6116/e2e/'
+const shots = 'artifacts/redesign-6111/e2e-v2/'
 type Member = { id: string; name: string; email: string }
 
 const session = async (playwright: PlaywrightWorkerArgs['playwright'], email: string) => {
   const request = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:9000' })
   expect((await request.post('/api/auth', { data: { email, password } })).status()).toBe(200)
   return request
+}
+// Signs the browser page in and skips the release notes that open on a member's first visit.
+const signIn = async (request: APIRequestContext, email: string) => {
+  expect((await request.post('/api/auth', { data: { email, password } })).status()).toBe(200)
+  expect((await request.put('/api/settings', { data: { seen_release: RELEASE.id } })).status()).toBe(200)
 }
 const mine = async (request: APIRequestContext) => (await (await request.get('/api/secret-santa')).json()).data
 
@@ -42,7 +48,7 @@ test('Secret Santa: admin draws, each member sees only their own recipient, noti
   expect((await config({ participant_ids: participants.map(p => p.id), exclusions: [], budget: '30 €', exchange_date: '2026-12-24' })).status()).toBe(200)
 
   // The administrator adds an exclusion and runs the draw from the admin screen.
-  expect((await page.request.post('/api/auth', { data: { email: ADMIN, password } })).status()).toBe(200)
+  await signIn(page.request, ADMIN)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/admin')
   const section = page.locator('#amigo-invisible')
@@ -106,7 +112,7 @@ test('Secret Santa: admin draws, each member sees only their own recipient, noti
   expect((await admin.post('/api/admin/secret-santa')).status()).toBe(409)
 
   // Members reveal their own recipient on demand and can open their letter.
-  await page.request.post('/api/auth', { data: { email: alice.email, password } })
+  await signIn(page.request, alice.email)
   await page.goto('/amigo-invisible')
   await expect(page.getByRole('heading', { name: 'Ya tienes amigo invisible' })).toBeVisible()
   const target = members.find(m => m.id === result.get(alice.id))!
@@ -127,7 +133,7 @@ test('Secret Santa: admin draws, each member sees only their own recipient, noti
   expect(await mine(aliceApi)).toMatchObject({ participating: true, recipient: null, draw: { status: 'draft' } })
   expect((await admin.post('/api/admin/secret-santa')).status()).toBe(200)
   expect((await mine(aliceApi)).recipient).not.toBeNull()
-  await page.request.post('/api/auth', { data: { email: ADMIN, password } })
+  await signIn(page.request, ADMIN)
   await page.goto('/admin')
   await page.locator('#amigo-invisible').scrollIntoViewIfNeeded()
   await page.screenshot({ path: shots + 'admin-sorteado-escritorio.png', fullPage: true })

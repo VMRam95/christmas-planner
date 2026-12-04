@@ -31,7 +31,7 @@ export function Header() {
           <span className="brand-name">Christmas Planner</span>
         </Link>
         {isAuthenticated && <nav aria-label="Principal" className="desk-nav">
-          {nav.map(link => <Link key={link.href} href={link.href} data-tour={link.tour} aria-current={isActive(link.href) ? 'page' : undefined}><Art name={link.art} size={24} />{link.label}</Link>)}
+          {nav.map(link => <Link key={link.href} href={link.href} data-tour={link.tour} aria-current={isActive(link.href) ? 'page' : undefined}><Art name={link.art} size={24} />{link.short ? <><span className="xl:hidden">{link.short}</span><span className="hidden xl:inline">{link.label}</span></> : link.label}</Link>)}
         </nav>}
         <div className="flex items-center gap-1">
           {isAuthenticated && user ? <>

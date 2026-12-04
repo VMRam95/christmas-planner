@@ -455,24 +455,23 @@ Si es tu primer acceso, pulsa Crear o recuperar contraseña para elegirla por em
         {error && !adding && <p role="alert" className="form-alert mb-3">{error}</p>}
         <SecretSantaAdmin members={users} />
 
-        <div className="section-title"><h2 className="flex flex-1 items-center gap-[.6rem]"><Art name="admin" size={30} />Miembros de Familia<span className="count">{users.length}</span></h2>
+        <div className="section-title"><h2 className="flex flex-1 items-center gap-[.6rem]"><Art name="admin" size={30} />Miembros<span className="count">{users.length}</span></h2>
           <Button type="button" size="sm" onClick={() => setAdding(true)}>Añadir miembro</Button></div>
         {users.length === 0 ? (
           <div className="surface flex flex-col items-center p-8 text-center"><Art name="familia" size={80} /><p className="mt-2 text-muted">No hay miembros registrados. Añade el primero con «Añadir miembro».</p></div>
         ) : (
           <ul className="surface list-divided overflow-hidden">
             {users.map((familyUser) => (
-              <li key={familyUser.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+              <li key={familyUser.id} className="flex items-center gap-2.5 px-3 py-2">
                 <MemberAvatar name={familyUser.name} avatarUrl={familyUser.avatar_url} size="sm" />
-                {/* The minimum width moves the actions to their own line on phones instead of squeezing the email. */}
-                <div className="min-w-[12rem] flex-1">
+                <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
                     <span className="truncate">{familyUser.name}</span>
                     {familyUser.email === ADMIN_EMAIL && <span className="chip chip-gold">Admin</span>}
                   </p>
-                  <p className="text-sm text-muted [overflow-wrap:anywhere]">{familyUser.email}</p>
+                  <p className="text-xs text-muted [overflow-wrap:anywhere] sm:text-sm">{familyUser.email}</p>
                 </div>
-                <div className="ml-auto flex items-center">
+                <div className="flex shrink-0 items-center">
                   <button type="button" className="icon-btn" onClick={() => openInviteModal(familyUser)} disabled={actionLoading} aria-label={'Invitar a ' + familyUser.name}><Art name="correo" size={26} /></button>
                   <button type="button" className="icon-btn" onClick={() => openEditModal(familyUser)} disabled={actionLoading} aria-label={'Editar ' + familyUser.name}><Art name="editar" size={24} /></button>
                   <button type="button" className="icon-btn hover:!bg-[var(--red-tint)] disabled:opacity-30" onClick={() => openDeleteModal(familyUser)} disabled={actionLoading || familyUser.email === ADMIN_EMAIL} aria-label={'Eliminar ' + familyUser.name}><Art name="eliminar" size={24} /></button>
