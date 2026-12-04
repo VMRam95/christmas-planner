@@ -65,9 +65,11 @@ imágenes 5/5, PWA 3/3 (build de producción), tipos, lint y build. Registros en
 `artifacts/redesign-6111/logs-v2/`, capturas en `artifacts/redesign-6111/despues-v2/` y segunda
 ronda de revisión en `artifacts/redesign-6111/revision-2/index.html`.
 
+La ronda 2 se aprobó entera el 04/12/2026 sin comentarios
+(`artifacts/redesign-6111/revision-2/veredictos-2026-12-04-r2.json`).
+
 ## Siguiente acción
 
-1. El propietario revisa la ronda 2 y exporta `revision-christmas-planner-6111-r2.json`.
-2. Para publicar hace falta autorización expresa: migraciones 007 y 008 en el proyecto alojado,
+1. Para publicar hace falta autorización expresa: migraciones 007 y 008 en el proyecto alojado,
    plantilla `christmas-planner/secret-santa-draw` en el email-service, claves VAPID de producción
    y merge a `main` (Vercel publica al momento).
