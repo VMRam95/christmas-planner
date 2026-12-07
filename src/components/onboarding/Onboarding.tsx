@@ -12,11 +12,11 @@ import type { UserPreferences } from '@/types'
 type Prefs = UserPreferences & { seen_release: string | null; tour_completed_at: string | null }
 
 const STEPS = [
-  { target: 'familia', title: 'Tu familia', text: 'Aquí están todos. Toca a alguien para abrir su carta y pedirte un regalo sin que se entere.' },
+  { target: 'familia', title: 'Tu familia', text: 'Aquí están todos. Toca a alguien para ver su carta y sus tallas y pedirte un regalo sin que se entere. Desliza hacia abajo para actualizar.' },
   { target: 'carta', title: 'Mi carta', text: 'Escribe lo que te gustaría recibir. Nunca verás quién te lo va a regalar.' },
   { target: 'amigo', title: 'Amigo invisible', text: 'Cuando se haga el sorteo, aquí descubres a quién le regalas. Solo lo ves tú.' },
-  { target: 'avisos', title: 'Avisos', text: 'La campana te cuenta cuándo alguien añade un deseo. Puedes recibirlos también en el móvil.' },
-  { target: 'avatar', title: 'Tu cuenta', text: 'Tu foto, tu contraseña, los avisos y la instalación de la app.' },
+  { target: 'avisos', title: 'Avisos', text: 'La campana te cuenta cuándo alguien añade un deseo o hay una versión nueva de la app. Puedes recibirlos también en el móvil.' },
+  { target: 'avatar', title: 'Tu cuenta', text: 'Tu foto, tus tallas, tu contraseña, los avisos y la instalación de la app.' },
   { target: 'ayuda', title: 'Ayuda', text: 'Tutoriales, novedades y esta visita, siempre a mano.' },
 ]
 

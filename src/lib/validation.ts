@@ -12,6 +12,24 @@ export function giftError(data: { title?: unknown; description?: unknown; url?: 
   return null
 }
 
+export const SIZE_FIELDS = [
+  { key: 'shoe_size', label: 'Número de pie', short: 'Pie', placeholder: 'Ej.: 42' },
+  { key: 'top_size', label: 'Talla parte de arriba', short: 'Arriba', placeholder: 'Ej.: M' },
+  { key: 'bottom_size', label: 'Talla parte de abajo', short: 'Abajo', placeholder: 'Ej.: 40' },
+] as const
+export type SizeKey = (typeof SIZE_FIELDS)[number]['key']
+export type Sizes = Record<SizeKey, string>
+export const hasSizes = (user: Partial<Record<SizeKey, string | null>>) => SIZE_FIELDS.every(f => !!user[f.key]?.trim())
+
+/** All three sizes are required together: free text (42, 42,5, M, 40, 8 años) of 1 to 20 characters. */
+export function sizesError(data: Record<string, unknown>): string | null {
+  for (const f of SIZE_FIELDS) {
+    const value = data[f.key]
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > 20) return `${f.label}: escribe entre 1 y 20 caracteres.`
+  }
+  return null
+}
+
 export function passwordError(value: unknown): string | null {
   return typeof value !== 'string' || value.length < 12 || value.length > 128
     ? 'La contraseña debe tener entre 12 y 128 caracteres.'

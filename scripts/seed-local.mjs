@@ -9,7 +9,8 @@ for (const [email, name] of [['alice@example.test', 'Alicia'], ['bruno@example.t
     if (error) throw error
   }
   if (email !== 'outsider@example.test') {
-    const { error } = await client.from('users').upsert({ email, name }, { onConflict: 'email' })
+    // Seeded members already have their sizes so the required sizes dialog does not block other flows.
+    const { error } = await client.from('users').upsert({ email, name, shoe_size: '40', top_size: 'M', bottom_size: '38' }, { onConflict: 'email' })
     if (error) throw error
   }
 }
@@ -35,7 +36,7 @@ for (const [email, title, description, priority] of [
 // Exercise first access against an existing legacy profile and wish, without an Auth identity.
 const pending = users.find(u => u.email === 'new-member@example.test')
 if (pending) { const { error } = await client.auth.admin.deleteUser(pending.id); if (error) throw error }
-const { error: pendingError } = await client.from('users').upsert({ email: 'new-member@example.test', name: 'Nuevo familiar' }, { onConflict: 'email' })
+const { error: pendingError } = await client.from('users').upsert({ email: 'new-member@example.test', name: 'Nuevo familiar', shoe_size: null, top_size: null, bottom_size: null }, { onConflict: 'email' })
 if (pendingError) throw pendingError
 const { data: pendingProfile } = await client.from('users').select('id').eq('email', 'new-member@example.test').single()
 const { data: pendingWish } = await client.from('wishes').select('id').eq('user_id', pendingProfile.id).eq('title', 'Mi carta de antes').maybeSingle()

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { giftError, isId, isEmail, passwordError, parseSubscription } from '../src/lib/validation.ts'
+import { giftError, isId, isEmail, passwordError, parseSubscription, sizesError, hasSizes } from '../src/lib/validation.ts'
 test('reject empty/oversized titles, incorrect types and out-of-range priorities', () => {
   for (const title of ['', '  ', 4, 'x'.repeat(121)]) assert.ok(giftError({ title }))
   for (const priority of [0, 4, '2', null]) assert.ok(giftError({ title: 'Libro', priority }))
@@ -37,4 +37,12 @@ test('push subscriptions need an https endpoint and base64url keys within limits
   for (const endpoint of ['http://push.example/abc', 'javascript:alert(1)', 'nota url', 'https://x/' + 'a'.repeat(2048), 4]) assert.equal(parseSubscription({ endpoint, keys }), null)
   for (const bad of [{ ...keys, p256dh: 'con espacios' }, { ...keys, auth: 'x'.repeat(65) }, { ...keys, p256dh: 'A'.repeat(257) }, { p256dh: keys.p256dh }, null]) assert.equal(parseSubscription({ endpoint: 'https://push.example/abc', keys: bad }), null)
   for (const value of [null, undefined, 'texto', [], {}]) assert.equal(parseSubscription(value), null)
+})
+test('sizes are required together and limited to 20 characters', () => {
+  const sizes = { shoe_size: '42,5', top_size: 'M', bottom_size: '40' }
+  assert.equal(sizesError(sizes), null)
+  assert.equal(hasSizes(sizes), true)
+  for (const bad of ['', '   ', 'x'.repeat(21), 42, null, undefined]) assert.ok(sizesError({ ...sizes, top_size: bad }))
+  for (const missing of ['', '  ', null, undefined]) assert.equal(hasSizes({ ...sizes, top_size: missing }), false)
+  assert.ok(sizesError({ shoe_size: '42' }))
 })

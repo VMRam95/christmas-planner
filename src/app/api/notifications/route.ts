@@ -2,6 +2,7 @@ import { isId } from '@/lib/validation'
 import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase/server'
+import { announceRelease } from '@/lib/release-notice'
 
 import type { NextRequest } from 'next/server'
 
@@ -15,6 +16,9 @@ export async function GET(request: NextRequest) {
         { status: 401 }
       )
     }
+
+    // Every signed-in page loads the bell, so a new deploy is announced on the first visit.
+    await announceRelease().catch(e => console.error('Release notice failed', e))
 
     const { searchParams } = new URL(request.url)
     const limit = parseInt(searchParams.get('limit') || '20', 10)

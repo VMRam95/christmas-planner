@@ -1,5 +1,6 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import { RELEASE } from '../src/lib/release'
+import { createClient } from '@supabase/supabase-js'
 const password = 'Local-test-password-2026!'
 const login = async (request: APIRequestContext, email = 'alice@example.test') => {
   const r = await request.post('/api/auth', { data: { email, password } }); expect(r.status()).toBe(200)
@@ -382,9 +383,118 @@ test('first password access verifies email and preserves the legacy profile and 
   expect(current.id).toBe(legacy.id)
   const after = (await (await page.request.get(origin + '/api/wishes')).json()).data
   expect(after.some((w: { id: string }) => w.id === wish.id)).toBe(true)
+  // Sizes are required: the dialog cannot be dismissed until all three are saved.
+  const sizes = page.getByRole('dialog', { name: 'Tus tallas' })
+  await expect(sizes).toBeVisible()
+  await expect(sizes.getByRole('button', { name: 'Cerrar' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(sizes).toBeVisible()
+  await sizes.getByLabel('Número de pie').fill('43')
+  await sizes.getByRole('button', { name: 'Guardar y continuar' }).click()
+  await expect(sizes.getByRole('alert')).toContainText('Talla parte de arriba')
+  await page.screenshot({ path: 'artifacts/tallas/tallas-obligatorias-error-mobile.png' })
+  await sizes.getByLabel('Talla parte de arriba').fill('L')
+  await sizes.getByLabel('Talla parte de abajo').fill('42')
+  await page.screenshot({ path: 'artifacts/tallas/tallas-obligatorias-mobile.png' })
+  await sizes.getByRole('button', { name: 'Guardar y continuar' }).click()
+  await expect(sizes).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: 'Novedades' })).toBeVisible()
+  const profile = (await (await owner.get('/api/users')).json()).data.find((u: { id: string }) => u.id === legacy.id)
+  expect([profile.shoe_size, profile.top_size, profile.bottom_size]).toEqual(['43', 'L', '42'])
   await page.goto(link)
   await expect(page).toHaveURL(/forgot-password/)
   await owner.dispose()
+})
+
+test('sizes are validated, editable in Mi cuenta and shown to givers on desktop and mobile', async ({ page, playwright }) => {
+  const alice = await login(page.request)
+  for (const bad of [{ shoe_size: '42' }, { shoe_size: '42', top_size: 'M', bottom_size: ' ' }, { shoe_size: '42', top_size: 'x'.repeat(21), bottom_size: '40' }, { shoe_size: 42, top_size: 'M', bottom_size: '40' }, {}])
+    expect((await page.request.put('/api/profile', { data: bad })).status(), JSON.stringify(bad)).toBe(400)
+  expect((await page.request.put('/api/profile', { data: { shoe_size: '38', top_size: 'S', bottom_size: '36' }, headers: { Origin: 'https://evil.example' } })).status()).toBe(403)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/settings#tallas')
+  const section = page.locator('#tallas')
+  await expect(section.getByLabel('Número de pie')).toHaveValue('40')
+  await section.getByLabel('Número de pie').fill(' 38,5 ')
+  await section.getByLabel('Talla parte de arriba').fill('S')
+  await section.getByLabel('Talla parte de abajo').fill('36')
+  await section.getByRole('button', { name: 'Guardar tallas' }).click()
+  await expect(page.getByText('Tallas guardadas', { exact: true })).toBeVisible()
+  await expect(section.getByRole('button', { name: 'Guardar tallas' })).toBeDisabled()
+  await section.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'artifacts/tallas/mi-cuenta-tallas-desktop.png' })
+  const bruno = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:9000' })
+  await login(bruno, 'bruno@example.test')
+  const seen = (await (await bruno.get('/api/users')).json()).data.find((u: { id: string }) => u.id === alice.id)
+  expect([seen.shoe_size, seen.top_size, seen.bottom_size]).toEqual(['38,5', 'S', '36'])
+  await bruno.dispose()
+  await login(page.request, 'bruno@example.test')
+  for (const [width, height, name] of [[1280, 900, 'desktop'], [390, 844, 'mobile']] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/family/' + alice.id)
+    const card = page.getByRole('region', { name: 'Sus tallas' })
+    await expect(card).toContainText('Pie38,5')
+    await expect(card).toContainText('ArribaS')
+    await expect(card).toContainText('Abajo36')
+    await expect(page.locator('article').first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.screenshot({ path: `artifacts/tallas/carta-familiar-tallas-${name}.png` })
+  }
+  // Restore the seeded sizes for later flows.
+  await login(page.request)
+  expect((await page.request.put('/api/profile', { data: { shoe_size: '40', top_size: 'M', bottom_size: '38' } })).status()).toBe(200)
+})
+
+test('a new release is announced once in every member\'s bell', async ({ playwright }) => {
+  // Read-only check of the isolated local stack: the API only lists a member's latest notices.
+  process.loadEnvFile('.env.local')
+  expect(process.env.NEXT_PUBLIC_SUPABASE_URL).toBe('http://127.0.0.1:56491')
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { db: { schema: 'christmas_planner' }, auth: { persistSession: false } })
+  const request = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:9000' })
+  await login(request, 'bruno@example.test')
+  await Promise.all([request.get('/api/notifications'), request.get('/api/notifications'), request.get('/api/notifications')])
+  await request.dispose()
+  expect((await db.from('release_notices').select('id').eq('id', RELEASE.id)).data).toHaveLength(1)
+  const { data: notices } = await db.from('notifications').select('user_id, title, link').eq('type', 'release').eq('message', RELEASE.title)
+  expect(new Set(notices!.map(n => n.user_id)).size, 'one notice per member').toBe(notices!.length)
+  const { data: members } = await db.from('users').select('id, email').in('email', ['alice@example.test', 'bruno@example.test', 'clara@example.test'])
+  for (const m of members!) expect(notices!.filter(n => n.user_id === m.id), m.email).toEqual([{ user_id: m.id, title: 'Nueva versión de Christmas Planner', link: '/help#novedades' }])
+})
+
+test('pulling down from the top reloads the page on touch devices', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:9000', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  await login(page.request)
+  await page.goto('/dashboard')
+  await expect(page.getByRole('heading', { name: /¡Hola, Alicia/ })).toBeVisible()
+  const cdp = await context.newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y }] })
+  const pull = async (to: number) => { await touch('touchStart', 150); for (let y = 170; y <= to; y += 20) await touch('touchMove', y) }
+  await page.evaluate(() => { (window as unknown as { marker: number }).marker = 1 })
+  // A short pull only shows the hint and goes back.
+  await pull(230)
+  await expect(page.getByText('Desliza para actualizar')).toBeVisible()
+  await touch('touchEnd')
+  await expect(page.getByText('Desliza para actualizar')).toHaveCount(0)
+  expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1)
+  // A long pull asks to release and reloads.
+  await pull(450)
+  await expect(page.getByText('Suelta para actualizar')).toBeVisible()
+  await page.screenshot({ path: 'artifacts/tallas/deslizar-para-actualizar-mobile.png' })
+  const reloaded = page.waitForEvent('load')
+  await touch('touchEnd')
+  await reloaded
+  await expect(page.getByRole('heading', { name: /¡Hola, Alicia/ })).toBeVisible()
+  expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBeUndefined()
+  // Further down the page the same gesture scrolls instead of reloading.
+  await page.evaluate(() => { (window as unknown as { marker: number }).marker = 2; window.scrollTo(0, 300) })
+  if (await page.evaluate(() => window.scrollY > 0)) {
+    await pull(450)
+    await expect(page.getByText('Suelta para actualizar')).toHaveCount(0)
+    await touch('touchEnd')
+    expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(2)
+  }
+  await context.close()
 })
 
 test('push registration, partial settings and unread notifications keep their API boundaries', async ({ playwright }) => {
