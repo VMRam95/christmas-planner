@@ -5,6 +5,9 @@ export type User = {
   email: string
   name: string
   avatar_url: string | null
+  shoe_size: string | null
+  top_size: string | null
+  bottom_size: string | null
   created_at: string
 }
 

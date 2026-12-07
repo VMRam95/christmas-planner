@@ -11,6 +11,7 @@ import { MemberAvatar } from '@/components/ui/member-avatar'
 import { LoadingScreen } from '@/components/ui/loading-screen'
 import { useToast } from '@/components/ui/toast'
 import { AccountDetails } from '@/components/account/AccountDetails'
+import { SizesForm, sizesKey } from '@/components/account/SizesForm'
 import { openWhatsNew, startTour } from '@/components/onboarding/Onboarding'
 import { currentPushSubscription, disablePush, enablePush, pushSupported, useInstallState } from '@/lib/pwa'
 import type { UserPreferences } from '@/types'
@@ -194,6 +195,11 @@ export default function SettingsPage() {
         </Section>
 
         <AccountDetails user={user} refresh={checkSession} />
+
+        <Section id="tallas" art="regalo" title="Tus tallas">
+          <p className="-mt-2 mb-4 text-sm text-muted">Tu familia las verá en tu carta para acertar con la ropa y el calzado.</p>
+          <SizesForm key={sizesKey(user)} user={user} refresh={checkSession} />
+        </Section>
 
         <Section id="avisos" art="campana" title="Avisos">
           <div className="space-y-3">

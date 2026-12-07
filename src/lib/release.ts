@@ -1,9 +1,10 @@
 // Shared by the "Novedades" panel, /help and the tour. Bump `id` whenever a release changes a flow.
 export const RELEASE = {
-  id: '2026-12-app',
+  id: '2026-12-tallas',
   date: 'Diciembre 2026',
-  title: 'Amigo invisible y Christmas Planner como app',
+  title: 'Tus tallas, amigo invisible y Christmas Planner como app',
   items: [
+    { art: 'regalo', title: 'Tus tallas', text: 'Indica tu número de pie y tus tallas de arriba y de abajo. Tu familia las verá en tu carta para acertar con la ropa y el calzado.' },
     { art: 'amigo-invisible', title: 'Amigo invisible', text: 'El sorteo se hace en la app y avisa por la campana y por correo. Solo tú ves a quién le regalas.' },
     { art: 'instalar', title: 'Instálala en tu móvil', text: 'Añádela a tu pantalla de inicio y ábrela como cualquier otra app, sin barra del navegador.' },
     { art: 'campana', title: 'Avisos en el móvil', text: 'Activa las notificaciones en Mi cuenta y entérate al momento cuando alguien añade un deseo.' },

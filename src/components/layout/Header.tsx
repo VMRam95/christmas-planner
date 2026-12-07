@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Onboarding } from '@/components/onboarding/Onboarding'
+import { SizesGate } from '@/components/account/SizesForm'
+import { hasSizes } from '@/lib/validation'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import { Art, type ArtName } from '@/components/ui/art'
 
@@ -19,7 +21,7 @@ const links: { href: string; label: string; short?: string; art: ArtName; tour: 
 
 export function Header() {
   const path = usePathname()
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, logout, checkSession } = useAuth()
   const isActive = (href: string) => path === href || (href === '/dashboard' && path.startsWith('/family/'))
   const nav = user?.email === ADMIN_EMAIL ? [...links, { href: '/admin', label: 'Admin', art: 'nav-admin' as const, tour: 'admin' }] : links
   return <>
@@ -48,7 +50,7 @@ export function Header() {
     {isAuthenticated && <nav aria-label="Navegación móvil" className="tabbar">
       {nav.map(link => <Link key={link.href} href={link.href} data-tour={link.tour} aria-current={isActive(link.href) ? 'page' : undefined}><Art name={link.art} size={30} />{link.short ?? link.label}</Link>)}
     </nav>}
-    {isAuthenticated && <Onboarding />}
+    {user && (hasSizes(user) ? <Onboarding /> : <SizesGate user={user} refresh={checkSession} logout={logout} />)}
   </>
 }
 

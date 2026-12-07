@@ -12,6 +12,7 @@ import { Art } from '@/components/ui/art'
 import { LoadingScreen } from '@/components/ui/loading-screen'
 import { ConfirmModal } from '@/components/ui/confirm-modal'
 import { useToast } from '@/components/ui/toast'
+import { SIZE_FIELDS, hasSizes } from '@/lib/validation'
 import type { User, Wish, WishWithAssignment, SurpriseGift } from '@/types'
 
 type WishAssignment = { wish_id: string; assigned_by: string | null }
@@ -96,6 +97,15 @@ export default function FamilyMemberPage() {
         <PageHeader title={member ? `Carta de ${name}` : 'Carta'} subtitle="Elige qué le regalas. Nadie más sabrá que eres tú." back="/dashboard" help="/help#familia">
           {member && <MemberAvatar name={name} avatarUrl={member.avatar_url} size="lg" className="hidden sm:block" />}
         </PageHeader>
+
+        {member && (
+          <section aria-labelledby="tallas-title" className="surface mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
+            <h2 id="tallas-title" className="flex items-center gap-2 font-bold text-christmas-green-dark"><Art name="regalo" size={28} />Sus tallas</h2>
+            {hasSizes(member)
+              ? <dl className="flex flex-wrap gap-2">{SIZE_FIELDS.map(f => <div key={f.key} className="chip chip-muted min-h-9 px-3 text-sm"><dt className="font-medium">{f.short}</dt><dd className="text-christmas-green-dark">{member[f.key]}</dd></div>)}</dl>
+              : <p className="text-sm text-muted">{name} aún no ha indicado sus tallas.</p>}
+          </section>
+        )}
 
         <div className="section-title mt-0 flex-wrap">
           <Art name="carta" size={30} />
