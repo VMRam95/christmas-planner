@@ -53,3 +53,21 @@ carta de un familiar montaba los deseos, los cambiaba por el esqueleto y los vol
 2. Mergear la PR en `main`; Vercel despliega.
 3. La primera visita tras el despliegue avisa a todos (campana y móvil). Al entrar, cada miembro
    verá el diálogo de tallas y después las novedades.
+
+## Publicación (07/12/2026)
+
+Autorizada por el propietario («adelante con todo»).
+
+- Supabase alojado `vxirigqzqixsihyunazf`: migraciones `christmas_planner_009_member_sizes` y
+  `christmas_planner_010_release_notices` con `apply_migration`. Comprobado: tres columnas nuevas en
+  `users`, `release_notices` con RLS y sin permisos de `anon`/`authenticated`. Advisors: solo el
+  aviso informativo «RLS sin políticas», intencionado.
+- PR #8 mergeada en `main` (`c0b4f5c`); Vercel desplegó en verde
+  (`christmas-planner.vercel.app`).
+- Producción sin sesión: `/`, `/help`, manifest y service worker 200; novedades nuevas visibles;
+  `/api/notifications`, `/api/users` y `PUT /api/profile` 401; origen ajeno 403; móvil y escritorio
+  sin errores de consola ni desbordamiento (`artifacts/tallas/prod-novedades-*.png`).
+- El aviso «Nueva versión» se envía con la primera visita con sesión de un familiar; al publicar,
+  `release_notices` estaba vacía y ningún miembro tenía aún sus tallas.
+
+Pendiente: comprobar en un móvil real el gesto y la llegada del push.
