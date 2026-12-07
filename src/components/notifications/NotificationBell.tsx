@@ -100,11 +100,11 @@ export function NotificationBell() {
                 {items.map(n => (
                   <li key={n.id} className={`flex items-start gap-1 rounded-2xl ${n.read_at ? '' : 'bg-[var(--green-tint)]/60'}`}>
                     <button onClick={() => openItem(n)} className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl p-2.5 text-left hover:bg-[var(--surface-2)]">
-                      <Art name={n.type === 'new_wish' ? 'regalo' : 'campana'} size={40} />
+                      <Art name={n.type === 'new_wish' ? 'regalo' : n.type === 'release' ? 'novedades' : 'campana'} size={40} />
                       <span className="min-w-0 flex-1">
                         <span className={`block text-sm leading-snug ${n.read_at ? 'text-muted' : 'font-semibold text-foreground'}`}>{n.title}</span>
                         <span className="mt-0.5 block truncate text-sm text-muted">{n.message}</span>
-                        <span className="mt-0.5 block text-xs text-muted">{timeAgo(n.created_at)}{n.link ? ' · Ver carta' : ''}</span>
+                        <span className="mt-0.5 block text-xs text-muted">{timeAgo(n.created_at)}{n.link ? (n.type === 'release' ? ' · Ver novedades' : ' · Ver carta') : ''}</span>
                       </span>
                     </button>
                     <button onClick={() => setRead(n, !n.read_at)} className="icon-btn mt-1.5 shrink-0" aria-label={n.read_at ? `Marcar como no leído: ${n.title}` : `Marcar como leído: ${n.title}`} title={n.read_at ? 'Marcar como no leído' : 'Marcar como leído'}>
