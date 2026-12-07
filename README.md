@@ -69,7 +69,7 @@ Requiere una entrega revisada y autorización de despliegue. Preparar y verifica
 7. Verificar Storage: bucket público `christmas-avatars`, formatos de imagen admitidos y límite de 2 MB. Subidas y borrados se realizan por APIs autenticadas; no habilitar escrituras públicas. La API impide borrar fotos ajenas o compartidas.
 8. Aplicar `007_app_experience.sql`: tabla `push_subscriptions` (solo `service_role`), columnas `seen_release` y `tour_completed_at` en las preferencias y bucket privado `christmas-product-previews` si aún no existe. Configurar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (solo servidor) y `VAPID_SUBJECT` para los avisos en el dispositivo.
 9. Amigo invisible: aplicar `008_secret_santa.sql` y crear la plantilla `christmas-planner/secret-santa-draw` desde `supabase/templates/secret-santa.html` con el MCP `email-templates`. Detalle en [docs/amigo-invisible.md](docs/amigo-invisible.md).
-10. Tallas: aplicar `009_member_sizes.sql` antes de desplegar el código. Detalle en [docs/tallas.md](docs/tallas.md).
+10. Tallas y aviso de versión: aplicar `009_member_sizes.sql` y `010_release_notices.sql` antes de desplegar el código. Detalle en [docs/tallas.md](docs/tallas.md).
 11. Probar una cuenta familiar, una ajena, una desactivada, recuperación, permisos, campana y correo en el entorno autorizado antes de cerrar la entrega.
 
 La autenticación invalida las antiguas cookies de identificación por email. No hay una contraseña inicial automática para los miembros existentes.

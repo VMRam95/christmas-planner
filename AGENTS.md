@@ -20,8 +20,8 @@ la autenticación existentes. Usa pnpm.
   validación y estado de la entrega actual.
 - [Amigo invisible](docs/amigo-invisible.md): sorteo, privacidad, avisos,
   validación y pasos de publicación pendientes.
-- [Tallas](docs/tallas.md): pie, parte de arriba y de abajo obligatorias por
-  miembro, validación y publicación.
+- [Tallas, aviso de versión y deslizar](docs/tallas.md): tallas obligatorias,
+  aviso automático de versión nueva, deslizar para actualizar y publicación.
 
 ## Seguridad y cambios
 
