@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Onboarding } from '@/components/onboarding/Onboarding'
 import { SizesGate } from '@/components/account/SizesForm'
+import { PullToRefresh } from './PullToRefresh'
 import { hasSizes } from '@/lib/validation'
 import { MemberAvatar } from '@/components/ui/member-avatar'
 import { Art, type ArtName } from '@/components/ui/art'
@@ -50,6 +51,7 @@ export function Header() {
     {isAuthenticated && <nav aria-label="Navegación móvil" className="tabbar">
       {nav.map(link => <Link key={link.href} href={link.href} data-tour={link.tour} aria-current={isActive(link.href) ? 'page' : undefined}><Art name={link.art} size={30} />{link.short ?? link.label}</Link>)}
     </nav>}
+    <PullToRefresh />
     {user && (hasSizes(user) ? <Onboarding /> : <SizesGate user={user} refresh={checkSession} logout={logout} />)}
   </>
 }

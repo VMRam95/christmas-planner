@@ -161,7 +161,12 @@ body {
 }
 
 /* ───────────── App shell: warm paper, evergreen and understated gold ───────────── */
-html { -webkit-tap-highlight-color: transparent; }
+html { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+/* Pull to refresh (PullToRefresh.tsx): a pill that follows the finger below the top edge. */
+.ptr { position: fixed; left: 50%; top: env(safe-area-inset-top); z-index: 60; display: flex; align-items: center; gap: .5rem; min-height: 40px; padding: .4rem .9rem; border-radius: 999px; background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow); color: var(--christmas-green-dark); font-size: .85rem; font-weight: 600; white-space: nowrap; pointer-events: none; transition: opacity .15s; }
+.ptr-spin { animation: ptr-spin .8s linear infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ptr-spin { animation: none; } }
 body { margin: 0; min-height: 100dvh; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
