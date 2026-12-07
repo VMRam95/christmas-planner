@@ -47,5 +47,6 @@ export function useApi<T>(url: string | null) {
   }, [url, reload])
 
   const mutate = useCallback((update: T | ((prev: T | undefined) => T)) => { if (url) setApiData(url, update) }, [url])
-  return { data, error, loading, reload, mutate }
+  // A URL that just became available (e.g. built from other data) is loading before its effect runs.
+  return { data, error, loading: loading || (!!url && data === undefined && !error), reload, mutate }
 }
